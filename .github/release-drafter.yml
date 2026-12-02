@@ -1,0 +1,67 @@
+name-template: v$RESOLVED_VERSION
+tag-template: v$RESOLVED_VERSION
+change-template: "- $TITLE (#$NUMBER) $AUTHORS"
+change-title-escapes: '\<*_&'
+template: |
+  $CHANGES
+
+categories:
+  - type: pre-exclude
+    when:
+      label: skip-changelog
+  - title: Breaking changes
+    semver-increment: major
+    exclusive: true
+    when:
+      label: breaking-change
+  - title: New features
+    semver-increment: minor
+    exclusive: true
+    when:
+      label: enhancement
+  - title: Bug fixes
+    exclusive: true
+    when:
+      label: bug
+  - title: Dependencies
+    collapse-after: 3
+    exclusive: true
+    when:
+      label: dependencies
+  - title: Documentation
+    exclusive: true
+    when:
+      label: documentation
+  - title: Maintenance
+    collapse-after: 3
+    exclusive: true
+    when:
+      label: maintenance
+  - title: Other changes
+  - type: version-resolver
+    semver-increment: patch
+
+autolabeler:
+  - labels: [bug]
+    branch: ['/^(bug)?fix\/.+/']
+    title: ['/^fix\b/i']
+  - labels: [enhancement]
+    branch: ['/^feat(ure)?\/.+/']
+    title: ['/^feat\b/i']
+  - labels: [documentation]
+    files:
+      - "**/*.md"
+      - "docs/**"
+      - "examples/**"
+      - "mkdocs*.yml"
+    branch: ['/^docs?\/.+/']
+  - labels: [maintenance]
+    files:
+      - ".github/**"
+      - ".devcontainer/**"
+      - "scripts/**"
+      - "screenshots/**"
+      - ".pre-commit-config.yaml"
+      - "pyproject.toml"
+      - "requirements_*.txt"
+    branch: ['/^(chore|ci)\/.+/']

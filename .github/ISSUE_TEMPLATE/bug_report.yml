@@ -1,0 +1,123 @@
+name: Bug report
+description: Something does not work as documented
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting a problem. For questions, use the question form instead; for security issues, see the [security policy](https://github.com/pixelspringer/ai-briefing-home-assistant/security/policy).
+
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Checks
+      options:
+        - label: I use the latest release of AI Briefing.
+          required: true
+        - label: I searched the existing issues and this problem has not been reported yet.
+          required: true
+
+  - type: input
+    id: ha_version
+    attributes:
+      label: Home Assistant version
+      description: "*Settings → About*"
+      placeholder: "2026.3.0"
+    validations:
+      required: true
+
+  - type: input
+    id: version
+    attributes:
+      label: AI Briefing version
+      description: Shown in HACS or in `manifest.json`.
+      placeholder: "1.0.0"
+    validations:
+      required: true
+
+  - type: dropdown
+    id: installation
+    attributes:
+      label: Installation of AI Briefing
+      options:
+        - HACS
+        - Manual
+    validations:
+      required: true
+
+  - type: dropdown
+    id: ha_installation
+    attributes:
+      label: Home Assistant installation type
+      options:
+        - Home Assistant OS
+        - Home Assistant Container
+        - Home Assistant Core
+        - Other
+    validations:
+      required: false
+
+  - type: input
+    id: ai_task
+    attributes:
+      label: AI Task provider and model
+      description: The integration and model behind the AI Task entity used for the briefings.
+      placeholder: "OpenAI gpt-5-mini, Google Gemini, Ollama llama3.2, …"
+    validations:
+      required: true
+
+  - type: textarea
+    id: description
+    attributes:
+      label: Description
+      description: What happens?
+    validations:
+      required: true
+
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. Create a briefing with …
+        2. Press *Generate*
+        3. …
+    validations:
+      required: true
+
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected behavior
+    validations:
+      required: true
+
+  - type: textarea
+    id: diagnostics
+    attributes:
+      label: Diagnostics
+      description: |
+        Open the briefing device, then *⋮ → Download diagnostics* and drag the file here.
+        Personal text is redacted, but entity IDs remain visible. **Review the file before uploading.**
+        If no diagnostics are available (e.g. setup fails), write "not available" and why.
+    validations:
+      required: true
+
+  - type: textarea
+    id: logs
+    attributes:
+      label: Logs
+      description: |
+        Relevant lines with debug logging enabled (`custom_components.ai_briefing: debug`), or "none" if nothing is logged.
+        **The debug log contains the full prompt with names, appointments and other personal data. Remove what you do not want to publish.**
+      render: text
+    validations:
+      required: true
+
+  - type: textarea
+    id: additional
+    attributes:
+      label: Additional context
+      description: Screenshots, configuration details or anything else that helps.
+    validations:
+      required: false

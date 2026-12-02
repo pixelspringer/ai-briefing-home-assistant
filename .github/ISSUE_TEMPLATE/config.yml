@@ -1,0 +1,11 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Documentation
+    url: https://pixelspringer.github.io/ai-briefing-home-assistant/
+    about: Installation, setup, prompt, entities, actions and examples.
+  - name: Report a security vulnerability
+    url: https://github.com/pixelspringer/ai-briefing-home-assistant/security/advisories/new
+    about: Please report security issues privately, not as a public issue.
+  - name: Home Assistant Community
+    url: https://community.home-assistant.io/
+    about: General questions about Home Assistant or a specific AI provider.

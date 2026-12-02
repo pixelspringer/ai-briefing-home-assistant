@@ -1,0 +1,13 @@
+#!/usr/bin/env bash
+# Start a local Home Assistant instance with this integration on port 8123.
+set -euo pipefail
+cd "$(dirname "$0")/.."
+
+mkdir -p config/custom_components
+ln -sfn "${PWD}/custom_components/ai_briefing" config/custom_components/ai_briefing
+
+if [[ ! -f config/.storage/onboarding ]]; then
+  echo "First start: open http://localhost:8123 and complete the onboarding."
+fi
+
+exec hass --config "${PWD}/config" --debug

@@ -1,0 +1,178 @@
+# serializer version: 1
+# name: test_diagnostics
+  dict({
+    'ai_task_entity': 'ai_task.test',
+    'ai_task_entity_used': 'ai_task.test',
+    'briefing': dict({
+      'config': dict({
+        'addressed': '**REDACTED**',
+        'calendar_lookahead': dict({
+        }),
+        'extra_prompt': '',
+        'interval': '60',
+        'max_chars': 200,
+        'name': 'Schlafzimmer',
+        'person_entities': dict({
+          'person.joachim': list([
+            'calendar.joachim',
+            'sensor.handy_akku',
+          ]),
+          'person.linda': list([
+            'calendar.linda',
+          ]),
+        }),
+        'persons': list([
+          'person.linda',
+          'person.joachim',
+        ]),
+        'shared_entities': list([
+          'calendar.family',
+          'weather.home',
+          'todo.einkauf',
+        ]),
+        'start_time': '05:00:00',
+        'window_hours': 12,
+      }),
+      'state': dict({
+        'addressed': '**REDACTED**',
+        'data_block': '**REDACTED**',
+        'data_hash': 'daee1b88badc8c1c',
+        'generated_at': '2026-10-26T07:00:00+01:00',
+        'last_error': None,
+        'last_run_at': '2026-10-26T07:00:00+01:00',
+        'name': 'Schlafzimmer',
+        'prompt': '**REDACTED**',
+        'raw_payload': dict({
+          'addressed': '**REDACTED**',
+          'daypart': 'morning',
+          'groups': list([
+            dict({
+              'items': list([
+                dict({
+                  'domain': 'calendar',
+                  'entity_id': 'calendar.linda',
+                  'events': list([
+                    dict({
+                      'all_day': False,
+                      'end': '2026-10-26T11:00:00+01:00',
+                      'location': '**REDACTED**',
+                      'start': '2026-10-26T10:00:00+01:00',
+                      'summary': '**REDACTED**',
+                    }),
+                  ]),
+                  'lookahead_hours': 12,
+                  'name': 'Kalender Linda',
+                }),
+              ]),
+              'name': 'Linda',
+              'person': 'person.linda',
+            }),
+            dict({
+              'items': list([
+                dict({
+                  'domain': 'calendar',
+                  'entity_id': 'calendar.joachim',
+                  'events': list([
+                  ]),
+                  'lookahead_hours': 12,
+                  'name': 'Kalender Joachim',
+                }),
+                dict({
+                  'attributes': dict({
+                    'device_class': 'battery',
+                  }),
+                  'domain': 'sensor',
+                  'entity_id': 'sensor.handy_akku',
+                  'name': 'Handy-Akku',
+                  'state': 45,
+                  'unit': '%',
+                }),
+              ]),
+              'name': 'Joachim',
+              'person': 'person.joachim',
+            }),
+            dict({
+              'items': list([
+                dict({
+                  'domain': 'calendar',
+                  'entity_id': 'calendar.family',
+                  'events': list([
+                  ]),
+                  'lookahead_hours': 12,
+                  'name': 'Familie',
+                }),
+                dict({
+                  'current_condition': 'teilweise bewölkt',
+                  'current_temperature': 12,
+                  'days': list([
+                  ]),
+                  'domain': 'weather',
+                  'entity_id': 'weather.home',
+                  'name': 'Wetter',
+                  'temperature_unit': '°C',
+                  'window_hours': 12,
+                }),
+                dict({
+                  'domain': 'todo',
+                  'entity_id': 'todo.einkauf',
+                  'items': list([
+                  ]),
+                  'name': 'Einkaufsliste',
+                }),
+              ]),
+              'name': None,
+              'person': None,
+            }),
+          ]),
+          'max_chars': 200,
+          'now': '2026-10-26T07:00:00+01:00',
+          'others': '**REDACTED**',
+          'window_hours': 12,
+        }),
+        'raw_response': '**REDACTED**',
+        'result': 'generated',
+        'shortened_response': None,
+        'text': '**REDACTED**',
+        'token_usage': None,
+        'truncated': False,
+      }),
+    }),
+    'global_prompt': '**REDACTED**',
+    'language': 'de',
+  })
+# ---
+# name: test_english_briefing_with_all_entity_types
+  '''
+  Now: Monday, 2026-10-26, 07:00 (morning)
+  Addressed: Linda
+  Other people: Joachim
+  Maximum length: 200 characters
+  
+  Linda:
+  - Familie (next 12 h): 2 appointments
+    - today 10:00: Dentist (Main Street 1)
+    - today 18:00: Gym
+  - Einkaufsliste: 4 open items
+    - Milk (due today)
+    - Call the bank (due today 15:00)
+    - Taxes
+    - Someday
+  
+  Joachim:
+  - no data
+  
+  Shared:
+  - Wetter: now partly cloudy, 12 °C; next 12 h: rain, cloudy, max 11.5 °C, min 8 °C, precipitation chance up to 80 %, precipitation about 1.6 mm
+    - today: rain, max 12 °C, min 6 °C, precipitation chance 80 %
+  - Coast: now rain, 10 °C
+    - today: windy and cloudy, max 10 °C
+  - Broken: now sunny
+  - Missing: no data
+  - Broken calendar (next 12 h): no appointments
+  - Missing (next 12 h): no appointments
+  - Broken list: nothing open
+  - Missing: nothing open
+  - Window: on (device_class: window, level: 3.1, mode: auto, a: 1, b: 2, c: 3)
+  - Missing: unavailable
+  '''
+# ---

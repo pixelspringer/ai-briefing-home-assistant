@@ -1,0 +1,218 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "AI Briefing",
+        "description": "Wähle die AI-Task-Entität, die alle Briefings schreibt, und den globalen Prompt, der für alle gilt. Personen, Entitäten und Zeitplan legst du danach pro Briefing über „Briefing hinzufügen“ fest.",
+        "data": {
+          "ai_task_entity": "AI-Task-Entität",
+          "global_prompt": "Globaler Prompt"
+        },
+        "data_description": {
+          "ai_task_entity": "Zum Beispiel von OpenAI, Google Gemini, Anthropic oder Ollama. Leer lassen, um die Standard-Entität für Aufgaben zur Datengenerierung aus den KI-Vorschlägen von Home Assistant zu nutzen.",
+          "global_prompt": "Tonalität und alle Regeln (Anrede, Inhalt, Zeitangaben, Form). Feld leeren stellt den Standardtext wieder her. Behalte die Regel zu Uhrzeiten: Bei übersprungenen Läufen bleibt der alte Text stehen, relative Angaben wie „in einer Stunde“ würden dann falsch."
+        }
+      }
+    },
+    "error": {
+      "ai_task_required": "Wähle eine AI-Task-Entität oder lege in den KI-Vorschlägen von Home Assistant eine Standard-Entität für Aufgaben zur Datengenerierung fest."
+    },
+    "abort": {
+      "single_instance_allowed": "AI Briefing ist bereits eingerichtet. Weitere Briefings legst du auf der Integrationsseite an."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "AI Briefing",
+        "description": "AI-Task-Entität und globaler Prompt für alle Briefings.",
+        "data": {
+          "ai_task_entity": "AI-Task-Entität",
+          "global_prompt": "Globaler Prompt"
+        },
+        "data_description": {
+          "ai_task_entity": "Zum Beispiel von OpenAI, Google Gemini, Anthropic oder Ollama. Leer lassen, um die Standard-Entität für Aufgaben zur Datengenerierung aus den KI-Vorschlägen von Home Assistant zu nutzen.",
+          "global_prompt": "Tonalität und alle Regeln (Anrede, Inhalt, Zeitangaben, Form). Feld leeren stellt den Standardtext wieder her. Behalte die Regel zu Uhrzeiten: Bei übersprungenen Läufen bleibt der alte Text stehen, relative Angaben wie „in einer Stunde“ würden dann falsch."
+        }
+      }
+    },
+    "error": {
+      "ai_task_required": "Wähle eine AI-Task-Entität oder lege in den KI-Vorschlägen von Home Assistant eine Standard-Entität für Aufgaben zur Datengenerierung fest."
+    }
+  },
+  "config_subentries": {
+    "briefing": {
+      "entry_type": "Briefing",
+      "initiate_flow": {
+        "user": "Briefing hinzufügen",
+        "reconfigure": "Briefing bearbeiten"
+      },
+      "step": {
+        "basics": {
+          "title": "Briefing: Grunddaten",
+          "description": "Ein Briefing pro Display oder Zielgruppe, z. B. „Schlafzimmer“ für zwei Personen oder „Linda“ für eine.",
+          "data": {
+            "name": "Name",
+            "persons": "Personen"
+          },
+          "data_description": {
+            "persons": "Die Personen, um die es im Briefing geht. Ihre Entitäten ordnest du in Schritt 3 zu."
+          }
+        },
+        "addressing": {
+          "title": "Briefing: Anrede",
+          "description": "Wer wird direkt angesprochen? Alle anderen werden in der dritten Person erwähnt. Ist niemand ausgewählt, werden alle Personen angesprochen.",
+          "data": {
+            "addressed": "Angesprochen werden"
+          }
+        },
+        "entities": {
+          "title": "Briefing: Entitäten",
+          "description": "Wähle beliebige Entitäten je Person und gemeinsam. Kalender, Wetter und To-do-Listen werden für das Zeitfenster gelesen, alle anderen Entitäten liefern ihren aktuellen Zustand. Klare Anzeigenamen helfen der KI.",
+          "data": {
+            "shared_entities": "Gemeinsame Entitäten"
+          },
+          "data_description": {
+            "shared_entities": "Zum Beispiel Wetter, Familienkalender, Geburtstage, Fenster oder Müllabfuhr."
+          }
+        },
+        "lookahead": {
+          "title": "Briefing: Kalender-Vorlauf",
+          "description": "Wie weit jeder Kalender vorausschaut. Leer lassen für das Zeitfenster des Briefings (Schritt 5), z. B. 7 Tage für einen Geburtstagskalender."
+        },
+        "text": {
+          "title": "Briefing: Text und Zeitplan",
+          "description": "Der Zusatz-Prompt ergänzt den globalen Prompt nur für dieses Briefing.",
+          "data": {
+            "extra_prompt": "Zusatz-Prompt",
+            "max_chars": "Maximale Länge (Zeichen)",
+            "window_hours": "Zeitfenster",
+            "interval": "Intervall",
+            "start_time": "Startzeit"
+          },
+          "data_description": {
+            "extra_prompt": "Optional, z. B. „Am Wochenende keine Arbeitstermine“.",
+            "max_chars": "Bis 500. Der Sensor-State zeigt als schnelle Info die ersten 250 Zeichen, den vollständigen Text enthält das Attribut markdown, das die Dashboard-Karten nutzen.",
+            "window_hours": "Stunden ab jetzt für Wetter, To-do-Listen und Kalender ohne eigenen Vorlauf.",
+            "interval": "Wie oft das Briefing aktualisiert wird. Haben sich weder Daten noch Tageszeit geändert, wird die KI nicht aufgerufen.",
+            "start_time": "Erster Lauf des Tages, weitere folgen im Intervall-Abstand."
+          }
+        }
+      },
+      "error": {
+        "name_required": "Bitte einen Namen eingeben.",
+        "name_exists": "Ein Briefing mit diesem Namen gibt es schon."
+      },
+      "abort": {
+        "reconfigure_successful": "Das Briefing wurde aktualisiert."
+      }
+    }
+  },
+  "selector": {
+    "interval": {
+      "options": {
+        "30": "Alle 30 Minuten",
+        "60": "Stündlich",
+        "120": "Alle 2 Stunden",
+        "240": "Alle 4 Stunden",
+        "360": "Alle 6 Stunden",
+        "720": "Alle 12 Stunden",
+        "1440": "Täglich"
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "briefing": {
+        "state_attributes": {
+          "markdown": { "name": "Markdown" },
+          "generated_at": { "name": "Erzeugt am" },
+          "char_count": { "name": "Zeichen" },
+          "truncated": { "name": "Gekürzt" },
+          "addressed": { "name": "Angesprochen" },
+          "token_usage": { "name": "Token-Verbrauch" },
+          "last_error": { "name": "Letzter Fehler" },
+          "data_hash": { "name": "Daten-Hash" }
+        }
+      },
+      "last_run": {
+        "name": "Letzter Lauf",
+        "state_attributes": {
+          "result": {
+            "name": "Ergebnis",
+            "state": {
+              "generated": "Neu erzeugt",
+              "skipped": "Übersprungen, keine Änderung",
+              "preview": "Datenblock geprüft",
+              "error": "Fehler"
+            }
+          },
+          "duration_seconds": { "name": "Dauer (s)" },
+          "token_usage": { "name": "Token-Verbrauch" },
+          "last_error": { "name": "Letzter Fehler" }
+        }
+      },
+      "prompt": {
+        "name": "Prompt",
+        "unit_of_measurement": "Zeichen",
+        "state_attributes": {
+          "data_block": { "name": "Datenblock" },
+          "prompt": { "name": "Prompt" },
+          "raw_response": { "name": "Rohantwort" },
+          "shortened_response": { "name": "Gekürzte Antwort" },
+          "raw_payload": { "name": "Rohdaten" }
+        }
+      }
+    },
+    "button": {
+      "generate": {
+        "name": "Erzeugen"
+      },
+      "preview": {
+        "name": "Datenblock prüfen"
+      }
+    }
+  },
+  "exceptions": {
+    "no_briefing": {
+      "message": "Für dieses Ziel wurde kein Briefing gefunden."
+    },
+    "generation_failed": {
+      "message": "Das Briefing konnte nicht erzeugt werden: {error}"
+    },
+    "ai_task_unavailable": {
+      "message": "Die AI-Task-Entität {entity_id} ist nicht verfügbar."
+    },
+    "ai_task_not_set": {
+      "message": "Es ist keine AI-Task-Entität gewählt und Home Assistant hat keine Standard-Entität für Aufgaben zur Datengenerierung."
+    },
+    "ai_task_failed": {
+      "message": "Der AI Task ist fehlgeschlagen: {error}"
+    },
+    "ai_task_timeout": {
+      "message": "Der AI Task hat nicht innerhalb von {timeout} Sekunden geantwortet."
+    },
+    "empty_answer": {
+      "message": "Der AI Task hat eine leere Antwort geliefert."
+    },
+    "unexpected_error": {
+      "message": "Unerwarteter Fehler: {error}"
+    }
+  },
+  "issues": {
+    "ai_task_unavailable": {
+      "title": "AI Briefing: AI-Task-Entität nicht verfügbar",
+      "description": "Die AI-Task-Entität {entity_id} fehlt oder ist nicht verfügbar, daher werden keine Briefings erzeugt. Prüfe die Integration, die sie bereitstellt, oder wähle in den AI-Briefing-Optionen oder in den KI-Vorschlägen von Home Assistant eine andere AI-Task-Entität. Dieser Hinweis verschwindet nach dem nächsten erfolgreichen Lauf."
+    },
+    "ai_task_not_set": {
+      "title": "AI Briefing: keine AI-Task-Entität",
+      "description": "In den AI-Briefing-Optionen ist keine AI-Task-Entität gewählt und Home Assistant hat keine Standard-Entität für Aufgaben zur Datengenerierung, daher werden keine Briefings erzeugt. Wähle eine AI-Task-Entität in den AI-Briefing-Optionen oder lege in den KI-Vorschlägen von Home Assistant eine Standard-Entität fest. Dieser Hinweis verschwindet nach dem nächsten erfolgreichen Lauf."
+    }
+  },
+  "services": {
+    "generate": {
+      "name": "Briefing erzeugen",
+      "description": "Erzeugt die gewählten Briefings sofort, auch wenn sich nichts geändert hat. Ohne Ziel werden alle Briefings erzeugt. Gibt den Text zurück; ein fehlgeschlagenes Briefing wird in seinem Feld error gemeldet, die Aktion schlägt nur fehl, wenn kein Briefing erzeugt werden konnte."
+    }
+  }
+}

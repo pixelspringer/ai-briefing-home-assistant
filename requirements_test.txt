@@ -1,0 +1,10 @@
+pytest-cov==7.1.0
+pytest-homeassistant-custom-component==0.13.375
+
+# Requirements of the camera and conversation integrations, needed to import
+# ai_task in the tests. Keep them equal to the manifests of the Home Assistant
+# release pinned above (not updated by Dependabot).
+gazetteer-matcher==1.1.0
+hassil==3.12.1
+home-assistant-intents==2026.10.6
+PyTurboJPEG==1.8.3

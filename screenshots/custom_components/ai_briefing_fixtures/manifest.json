@@ -1,0 +1,13 @@
+{
+  "domain": "ai_briefing_fixtures",
+  "name": "AI Briefing fixtures",
+  "codeowners": ["@marc-teuber"],
+  "config_flow": true,
+  "dependencies": ["ai_task", "calendar", "weather"],
+  "documentation": "https://github.com/pixelspringer/ai-briefing-home-assistant",
+  "integration_type": "service",
+  "iot_class": "calculated",
+  "requirements": [],
+  "single_config_entry": true,
+  "version": "1.0.0"
+}

@@ -1,0 +1,68 @@
+# The "--8<--" lines mark the parts the documentation embeds. Every automation
+# is loaded into Home Assistant and checked by screenshots/.
+# --8<-- [start:morning]
+# Generate the briefing every weekday morning and read it out loud
+- alias: Read morning briefing aloud
+  triggers:
+    - trigger: time
+      at: "07:00:00"
+  conditions:
+    - condition: time
+      weekday: [mon, tue, wed, thu, fri]
+  actions:
+    - action: ai_briefing.generate
+      target:
+        entity_id: sensor.ai_briefing_bedroom
+      response_variable: briefing
+    - action: tts.speak
+      target:
+        entity_id: tts.home_assistant_cloud
+      data:
+        media_player_entity_id: media_player.bedroom_speaker
+        # Remove the Markdown, so the speaker does not read out the asterisks
+        message: "{{ briefing.text | replace('**', '') }}"
+# --8<-- [end:morning]
+
+# --8<-- [start:alarm]
+# Read Linda's briefing aloud five minutes after the alarm of her phone
+# (next alarm sensor of the Home Assistant Companion app)
+- alias: Read Linda's briefing after the alarm
+  triggers:
+    - trigger: time
+      at:
+        entity_id: sensor.lindas_phone_next_alarm
+        offset: "00:05:00"
+  actions:
+    - action: ai_briefing.generate
+      target:
+        entity_id: sensor.ai_briefing_linda
+      response_variable: briefing
+    - action: tts.speak
+      target:
+        entity_id: tts.home_assistant_cloud
+      data:
+        media_player_entity_id: media_player.bedroom_speaker
+        message: "{{ briefing.text | replace('**', '') }}"
+# --8<-- [end:alarm]
+
+# --8<-- [start:push]
+# Send every new briefing for Linda as a push notification
+- alias: Send Linda's briefing to her phone
+  triggers:
+    # "to: null" ignores changes of attributes only, e.g. a new last_error
+    - trigger: state
+      entity_id: sensor.ai_briefing_linda
+      to: null
+  conditions:
+    # No notification when the text is restored after a restart
+    - condition: template
+      value_template: >-
+        {{ trigger.from_state is not none
+           and trigger.from_state.state not in ['unknown', 'unavailable']
+           and trigger.to_state.state not in ['unknown', 'unavailable'] }}
+  actions:
+    - action: notify.mobile_app_lindas_phone
+      data:
+        title: AI Briefing
+        message: "{{ trigger.to_state.attributes.markdown | replace('**', '') }}"
+# --8<-- [end:push]

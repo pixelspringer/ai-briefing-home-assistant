@@ -1,0 +1,65 @@
+name: HA compatibility
+
+on:
+  schedule:
+    - cron: "23 4 1 * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ha-compat
+  cancel-in-progress: true
+
+jobs:
+  test:
+    name: test (${{ matrix.homeassistant }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        homeassistant: [minimum, latest]
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
+        with:
+          python-version: "3.14"
+          activate-environment: true
+          cache-suffix: ${{ matrix.homeassistant }}
+      - run: bash scripts/install-ha ${{ matrix.homeassistant }}
+      - name: Versions
+        run: |
+          echo "### Home Assistant: ${{ matrix.homeassistant }}" >> "$GITHUB_STEP_SUMMARY"
+          uv pip list | grep -E '^(homeassistant|pytest-homeassistant-custom-component) ' |
+            sed 's/^/    /' >> "$GITHUB_STEP_SUMMARY"
+      - run: mypy
+      - run: bash scripts/test
+
+  report:
+    needs: test
+    if: ${{ !cancelled() && github.event_name == 'schedule' }}
+    runs-on: ubuntu-latest
+    permissions:
+      issues: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+    steps:
+      - name: Open, update or close the tracking issue
+        env:
+          RESULT: ${{ needs.test.result }}
+        run: |
+          issue=$(gh issue list --label ha-compat --state open --limit 1 --json number --jq '.[0].number // empty')
+          if [[ "$RESULT" == "success" ]]; then
+            if [[ -n "$issue" ]]; then
+              gh issue close "$issue" --comment "The compatibility check passes again: $RUN_URL"
+            fi
+          elif [[ -n "$issue" ]]; then
+            gh issue comment "$issue" --body "The compatibility check failed again: $RUN_URL"
+          else
+            gh issue create --label ha-compat \
+              --title "Home Assistant compatibility check failed" \
+              --body "The monthly test against the minimum and the latest Home Assistant release failed: $RUN_URL"
+          fi

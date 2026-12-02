@@ -1,0 +1,218 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "AI Briefing",
+        "description": "Choose the AI Task entity that writes all briefings and the global prompt that applies to all of them. Persons, entities and schedule are set per briefing afterwards via \"Add briefing\".",
+        "data": {
+          "ai_task_entity": "AI Task entity",
+          "global_prompt": "Global prompt"
+        },
+        "data_description": {
+          "ai_task_entity": "For example from OpenAI, Google Gemini, Anthropic or Ollama. Leave empty to use the default entity for data generation tasks from the AI suggestions settings of Home Assistant.",
+          "global_prompt": "Tone and all rules (addressing, content, times, form). Clear the field to restore the default text. Keep the rule about clock times: skipped runs keep the old text, relative times like \"in an hour\" would become wrong."
+        }
+      }
+    },
+    "error": {
+      "ai_task_required": "Choose an AI Task entity or set a default entity for data generation tasks in the AI suggestions settings of Home Assistant."
+    },
+    "abort": {
+      "single_instance_allowed": "AI Briefing is already set up. Add more briefings on the integration page."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "AI Briefing",
+        "description": "AI Task entity and global prompt for all briefings.",
+        "data": {
+          "ai_task_entity": "AI Task entity",
+          "global_prompt": "Global prompt"
+        },
+        "data_description": {
+          "ai_task_entity": "For example from OpenAI, Google Gemini, Anthropic or Ollama. Leave empty to use the default entity for data generation tasks from the AI suggestions settings of Home Assistant.",
+          "global_prompt": "Tone and all rules (addressing, content, times, form). Clear the field to restore the default text. Keep the rule about clock times: skipped runs keep the old text, relative times like \"in an hour\" would become wrong."
+        }
+      }
+    },
+    "error": {
+      "ai_task_required": "Choose an AI Task entity or set a default entity for data generation tasks in the AI suggestions settings of Home Assistant."
+    }
+  },
+  "config_subentries": {
+    "briefing": {
+      "entry_type": "Briefing",
+      "initiate_flow": {
+        "user": "Add briefing",
+        "reconfigure": "Edit briefing"
+      },
+      "step": {
+        "basics": {
+          "title": "Briefing: basics",
+          "description": "One briefing per display or audience, e.g. \"Bedroom\" for two people or \"Linda\" for one.",
+          "data": {
+            "name": "Name",
+            "persons": "Persons"
+          },
+          "data_description": {
+            "persons": "The people this briefing is about. Their entities are assigned in step 3."
+          }
+        },
+        "addressing": {
+          "title": "Briefing: addressing",
+          "description": "Who is addressed directly? Everyone else is mentioned in the third person. If nobody is selected, all persons are addressed.",
+          "data": {
+            "addressed": "Addressed"
+          }
+        },
+        "entities": {
+          "title": "Briefing: entities",
+          "description": "Choose any entities per person and for everyone. Calendars, weather and to-do lists are read for the time window, all other entities contribute their current state. Clear display names help the AI.",
+          "data": {
+            "shared_entities": "Shared entities"
+          },
+          "data_description": {
+            "shared_entities": "For example weather, family calendar, birthdays, windows or waste collection."
+          }
+        },
+        "lookahead": {
+          "title": "Briefing: calendar lookahead",
+          "description": "How far ahead each calendar looks. Leave empty to use the time window of the briefing (step 5), e.g. 7 days for a birthday calendar."
+        },
+        "text": {
+          "title": "Briefing: text and schedule",
+          "description": "The extra prompt is added to the global prompt for this briefing only.",
+          "data": {
+            "extra_prompt": "Extra prompt",
+            "max_chars": "Maximum length (characters)",
+            "window_hours": "Time window",
+            "interval": "Interval",
+            "start_time": "Start time"
+          },
+          "data_description": {
+            "extra_prompt": "Optional, e.g. \"No work appointments on weekends\".",
+            "max_chars": "Up to 500. The sensor state shows the first 250 characters as a quick preview; the full text is in the markdown attribute used by dashboard cards.",
+            "window_hours": "Hours from now for weather, to-do lists and calendars without their own lookahead.",
+            "interval": "How often the briefing is refreshed. If neither the data nor the part of the day changed, the AI is not called.",
+            "start_time": "First run of the day; further runs follow at the interval."
+          }
+        }
+      },
+      "error": {
+        "name_required": "Please enter a name.",
+        "name_exists": "A briefing with this name already exists."
+      },
+      "abort": {
+        "reconfigure_successful": "The briefing has been updated."
+      }
+    }
+  },
+  "selector": {
+    "interval": {
+      "options": {
+        "30": "Every 30 minutes",
+        "60": "Hourly",
+        "120": "Every 2 hours",
+        "240": "Every 4 hours",
+        "360": "Every 6 hours",
+        "720": "Every 12 hours",
+        "1440": "Daily"
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "briefing": {
+        "state_attributes": {
+          "markdown": { "name": "Markdown" },
+          "generated_at": { "name": "Generated at" },
+          "char_count": { "name": "Characters" },
+          "truncated": { "name": "Truncated" },
+          "addressed": { "name": "Addressed" },
+          "token_usage": { "name": "Token usage" },
+          "last_error": { "name": "Last error" },
+          "data_hash": { "name": "Data hash" }
+        }
+      },
+      "last_run": {
+        "name": "Last run",
+        "state_attributes": {
+          "result": {
+            "name": "Result",
+            "state": {
+              "generated": "Generated",
+              "skipped": "Skipped, no change",
+              "preview": "Data block checked",
+              "error": "Error"
+            }
+          },
+          "duration_seconds": { "name": "Duration (s)" },
+          "token_usage": { "name": "Token usage" },
+          "last_error": { "name": "Last error" }
+        }
+      },
+      "prompt": {
+        "name": "Prompt",
+        "unit_of_measurement": "characters",
+        "state_attributes": {
+          "data_block": { "name": "Data block" },
+          "prompt": { "name": "Prompt" },
+          "raw_response": { "name": "Raw response" },
+          "shortened_response": { "name": "Shortened response" },
+          "raw_payload": { "name": "Raw data" }
+        }
+      }
+    },
+    "button": {
+      "generate": {
+        "name": "Generate"
+      },
+      "preview": {
+        "name": "Check data block"
+      }
+    }
+  },
+  "exceptions": {
+    "no_briefing": {
+      "message": "No briefing found for this target."
+    },
+    "generation_failed": {
+      "message": "The briefing could not be generated: {error}"
+    },
+    "ai_task_unavailable": {
+      "message": "The AI Task entity {entity_id} is not available."
+    },
+    "ai_task_not_set": {
+      "message": "No AI Task entity is selected and Home Assistant has no default entity for data generation tasks."
+    },
+    "ai_task_failed": {
+      "message": "The AI Task failed: {error}"
+    },
+    "ai_task_timeout": {
+      "message": "The AI Task did not answer within {timeout} seconds."
+    },
+    "empty_answer": {
+      "message": "The AI Task returned an empty answer."
+    },
+    "unexpected_error": {
+      "message": "Unexpected error: {error}"
+    }
+  },
+  "issues": {
+    "ai_task_unavailable": {
+      "title": "AI Briefing: AI Task entity not available",
+      "description": "The AI Task entity {entity_id} is missing or unavailable, so no briefings are generated. Check the integration that provides it, or choose another AI Task entity in the AI Briefing options or in the AI suggestions settings of Home Assistant. This message disappears after the next successful run."
+    },
+    "ai_task_not_set": {
+      "title": "AI Briefing: no AI Task entity",
+      "description": "No AI Task entity is selected in the AI Briefing options and Home Assistant has no default entity for data generation tasks, so no briefings are generated. Choose an AI Task entity in the AI Briefing options or set a default in the AI suggestions settings of Home Assistant. This message disappears after the next successful run."
+    }
+  },
+  "services": {
+    "generate": {
+      "name": "Generate briefing",
+      "description": "Generates the targeted briefings now, even if nothing changed. Without a target all briefings are generated. Returns the text; a failed briefing is reported in its error field, the action only fails when no briefing could be generated."
+    }
+  }
+}

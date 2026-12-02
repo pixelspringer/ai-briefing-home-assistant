@@ -1,0 +1,39 @@
+version: 2
+updates:
+  - package-ecosystem: pip
+    directory: /
+    schedule:
+      interval: weekly
+    labels: [dependencies]
+    # Must match the Home Assistant release, see requirements_test.txt
+    ignore:
+      - dependency-name: gazetteer-matcher
+      - dependency-name: hassil
+      - dependency-name: home-assistant-intents
+      - dependency-name: pyturbojpeg
+    groups:
+      # Pins Home Assistant itself, so this pull request runs the tests
+      # against the new release.
+      home-assistant:
+        patterns: [pytest-homeassistant-custom-component]
+      python:
+        patterns: ["*"]
+        exclude-patterns: [pytest-homeassistant-custom-component]
+
+  - package-ecosystem: pre-commit
+    directory: /
+    schedule:
+      interval: weekly
+    labels: [dependencies]
+    groups:
+      pre-commit:
+        patterns: ["*"]
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    labels: [dependencies]
+    groups:
+      actions:
+        patterns: ["*"]

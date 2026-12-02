@@ -1,0 +1,59 @@
+# Datenschutz und Kosten
+
+## Was an die KI geht
+
+AI Briefing selbst kontaktiert keinen externen Dienst. Für jedes erzeugte Briefing übergibt es einen Prompt an die gewählte [AI-Task](https://www.home-assistant.io/integrations/ai_task/)-Entität, und deren Integration schickt ihn an ihren Anbieter. Der Prompt besteht aus:
+
+- dem globalen Prompt und dem Zusatz-Prompt des Briefings,
+- dem [Datenblock](prompt.md#datenblock): Datum, Uhrzeit und Tageszeit, die maximale Länge und die Anzeigenamen der Personen des Briefings,
+- für jede gewählte Entität:
+    - **Kalender:** Anzeigename des Kalenders und bis zu 8 Termine mit Uhrzeit, Titel und Ort (Beschreibungen werden nicht gesendet),
+    - **Wetter:** Zustand, Temperaturen und Niederschlag,
+    - **To-do-Listen:** bis zu 10 offene Aufgaben mit Fälligkeit,
+    - **jede andere Entität:** Anzeigename, Zustand, Einheit und bis zu 6 kurze Attribute. Koordinaten, IDs, Bilder und Texte über 60 Zeichen werden übersprungen.
+
+Mehr wird nicht gelesen: Nicht gewählte Entitäten werden nie gesendet, und die Personen eines Briefings liefern nur ihren Anzeigenamen (außer du wählst eine Personen-Entität zusätzlich als Entität, dann wird auch ihr Zustand wie `home` gesendet). Der Prompt-Sensor und der Button **Datenblock prüfen** zeigen genau, was gesendet würde, ohne die KI aufzurufen (siehe [Entitäten](entities.md)).
+
+## Wohin es geht
+
+- Bei einem **Cloud-Anbieter** (z. B. OpenAI, Google Gemini, Anthropic) verlässt der Prompt dein Netzwerk und wird nach den Bedingungen des Anbieters verarbeitet und ggf. gespeichert.
+- Mit einem **lokalen Modell**, z. B. über die [Ollama](https://www.home-assistant.io/integrations/ollama/)-Integration, bleibt er in deinem Netzwerk. Lokale Modelle brauchen passende Hardware; kleine Modelle halten Längen- und Anrederegeln weniger zuverlässig ein, langsame können das Zeitlimit von 120 Sekunden erreichen.
+
+Empfehlungen:
+
+- Wähle nur Entitäten, deren Daten du dem Anbieter anvertrauen möchtest.
+- Kalender und To-do-Listen enthalten oft die persönlichsten Texte. Ein eigener Kalender für das Briefing oder ein lokales Modell hält den Rest privat.
+- Auch Anzeigenamen werden gesendet. „Akku Handy Linda“ ist unproblematisch, ein Name mit Adresse nicht.
+
+## Diagnose und Logs
+
+**Diagnosedaten herunterladen** schwärzt:
+
+- Termintitel und Orte, To-do-Aufgaben und die Hinweise auf gemeinsame Termine,
+- die Listen der angesprochenen und weiteren Personen,
+- globalen und Zusatz-Prompt, Datenblock, Prompt sowie Roh-, gekürzten und fertigen Text.
+
+Sichtbar bleiben die Konfiguration (Entitäts-IDs wie `person.linda` oder `calendar.linda_work`, Namen der Briefings), Anzeigenamen von Personen und Entitäten in den Rohdaten, Zustände und Attribute anderer Entitäten, Ergebnisse, Zeiten, Fehler und die AI-Task-Entität. Prüfe die Datei, bevor du sie an ein öffentliches Issue hängst.
+
+Das **Debug-Log** und die Attribute des **Prompt-Sensors** enthalten den vollständigen, ungeschwärzten Prompt. Die langen Attribute des Prompt-Sensors werden nicht im Recorder gespeichert, sind aber für alle Benutzer deines Home Assistant sichtbar, solange der Sensor aktiviert ist.
+
+## Kosten und Tokens
+
+**Anzahl der Aufrufe:**
+
+- Jedes erzeugte Briefing ist ein KI-Aufruf. Ist die Antwort länger als die maximale Länge, bittet ein zweiter Aufruf um eine kürzere Fassung.
+- Geplante Läufe sparen sich den Aufruf, wenn Daten, Datum, Tageszeit, Prompt und AI-Task-Entität unverändert sind und der letzte Lauf erfolgreich war. Das Intervall ist deshalb eine Obergrenze:
+
+| Intervall | Geplante Läufe pro Tag und Briefing |
+| --- | --- |
+| alle 30 Minuten | 48 |
+| stündlich | 24 |
+| alle 2 / 4 / 6 / 12 Stunden | 12 / 6 / 4 / 2 |
+| täglich | 1 |
+
+- Der Button **Erzeugen**, die Aktion `ai_briefing.generate` und Automationen, die sie nutzen, rufen die KI immer auf.
+- Jeder Wert im Datenblock zählt als Änderung. Zahlen werden auf eine Nachkommastelle gerundet und die aktuelle Temperatur auf ganze Grad, aber eine Entität, deren Zustand sich ständig ändert (z. B. Stromverbrauch), löst fast bei jedem Lauf einen Aufruf aus. Wähle lieber langsam veränderliche Entitäten oder ein längeres Intervall.
+
+**Größe eines Aufrufs:** Der Standard-Prompt hat etwa 1.000 Zeichen, ein Datenblock typischerweise einige hundert bis etwa 2.000 Zeichen. Der Zustand des Prompt-Sensors zeigt die tatsächliche Zeichenzahl; als Faustregel entspricht ein Token etwa 4 Zeichen englischem Text, bei deutschem Text sind es etwas weniger. Die Antwort ist durch die maximale Länge begrenzt, etwa 50 bis 70 Tokens bei 200 Zeichen. Was das kostet, hängt vom Modell ab; ein lokales Modell verursacht keine API-Kosten.
+
+**`token_usage`:** Das Attribut zeigt die Token-Zahlen des ersten Aufrufs, sofern die AI-Task-Integration sie in ihrer Antwort mitliefert. Viele tun das nicht, dann ist es leer. Die genauen Zahlen zeigt die Verbrauchsübersicht deines Anbieters.

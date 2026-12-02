@@ -1,0 +1,9 @@
+{
+  "recommendations": [
+    "charliermarsh.ruff",
+    "github.vscode-github-actions",
+    "ms-python.mypy-type-checker",
+    "ms-python.python",
+    "redhat.vscode-yaml"
+  ]
+}

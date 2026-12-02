@@ -1,0 +1,69 @@
+# Documentation site, built by .github/workflows/docs.yaml (English).
+# mkdocs.de.yml builds the German pages into site/de.
+site_name: AI Briefing for Home Assistant
+site_url: https://pixelspringer.github.io/ai-briefing-home-assistant/
+site_description: Short AI-generated briefings for your Home Assistant displays
+repo_url: https://github.com/pixelspringer/ai-briefing-home-assistant
+repo_name: pixelspringer/ai-briefing-home-assistant
+edit_uri: edit/main/docs/en/
+docs_dir: docs/en
+site_dir: site
+
+theme:
+  name: material
+  language: en
+  icon:
+    logo: material/text-box-outline
+  features:
+    - content.code.copy
+    - navigation.footer
+    - navigation.instant
+    - search.highlight
+  palette:
+    - media: "(prefers-color-scheme: light)"
+      scheme: default
+      primary: light blue
+      toggle:
+        icon: material/weather-night
+        name: Dark mode
+    - media: "(prefers-color-scheme: dark)"
+      scheme: slate
+      primary: light blue
+      toggle:
+        icon: material/weather-sunny
+        name: Light mode
+
+extra:
+  alternate:
+    - name: English
+      link: /ai-briefing-home-assistant/
+      lang: en
+    - name: Deutsch
+      link: /ai-briefing-home-assistant/de/
+      lang: de
+
+markdown_extensions:
+  - admonition
+  - attr_list
+  - md_in_html
+  - tables
+  - toc:
+      permalink: true
+  - pymdownx.highlight
+  - pymdownx.inlinehilite
+  - pymdownx.superfences
+  - pymdownx.snippets:
+      # Paths relative to the repository root, e.g. examples/dashboard.yaml
+      base_path: ["."]
+      check_paths: true
+
+nav:
+  - Overview: index.md
+  - Installation and removal: installation.md
+  - Setup: setup.md
+  - Prompt: prompt.md
+  - Entities and actions: entities.md
+  - Examples and use cases: examples.md
+  - Privacy and costs: privacy.md
+  - Troubleshooting: troubleshooting.md
+  - Limitations and languages: limitations.md

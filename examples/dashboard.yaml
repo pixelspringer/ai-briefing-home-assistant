@@ -1,0 +1,63 @@
+# Each card is one YAML document. The "--8<--" lines mark the parts the
+# documentation embeds, every card is checked and photographed by screenshots/.
+# --8<-- [start:briefing]
+# Briefing with the time it was generated
+type: markdown
+title: AI Briefing
+content: >-
+  {{ state_attr('sensor.ai_briefing_bedroom', 'markdown') }}
+
+  <font size="1" color="gray">{{ as_timestamp(state_attr('sensor.ai_briefing_bedroom', 'generated_at')) | timestamp_custom('%H:%M') }}</font>
+# --8<-- [end:briefing]
+
+---
+# --8<-- [start:button]
+# Briefing plus a button to generate it again
+type: vertical-stack
+cards:
+  - type: markdown
+    content: "{{ state_attr('sensor.ai_briefing_linda', 'markdown') }}"
+  - type: button
+    entity: button.ai_briefing_linda_generate
+    name: Generate again
+    show_state: false
+    tap_action:
+      action: toggle
+# --8<-- [end:button]
+
+---
+# --8<-- [start:text-only]
+# Plain variant without a card frame, e.g. as a greeting at the top of a dashboard
+type: markdown
+text_only: true
+content: "### {{ states('sensor.ai_briefing_bedroom') }}"
+# --8<-- [end:text-only]
+
+---
+# --8<-- [start:diagnostics]
+# Diagnostics: read the data block and the prompt
+# "Check data block" rebuilds both without calling the AI. Enable the button
+# and the prompt sensor first, they are disabled by default.
+type: vertical-stack
+cards:
+  - type: entities
+    entities:
+      - button.ai_briefing_bedroom_check_data_block
+      - sensor.ai_briefing_bedroom_last_run
+  - type: markdown
+    title: Data block
+    content: >-
+      ```text
+
+      {{ state_attr('sensor.ai_briefing_bedroom_prompt', 'data_block') }}
+
+      ```
+  - type: markdown
+    title: Full prompt
+    content: >-
+      ```text
+
+      {{ state_attr('sensor.ai_briefing_bedroom_prompt', 'prompt') }}
+
+      ```
+# --8<-- [end:diagnostics]

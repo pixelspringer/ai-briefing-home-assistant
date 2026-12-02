@@ -1,0 +1,12 @@
+# Configuration of the local development instance (scripts/develop).
+default_config:
+
+# Demo entities (calendar, weather, to-do lists, sensors) to try briefings
+# without real devices. An AI Task entity still needs a real provider,
+# e.g. OpenAI, Google Gemini, Anthropic or Ollama, set up in the UI.
+demo:
+
+logger:
+  default: info
+  logs:
+    custom_components.ai_briefing: debug

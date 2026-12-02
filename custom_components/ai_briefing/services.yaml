@@ -1,0 +1,4 @@
+generate:
+  target:
+    entity:
+      integration: ai_briefing

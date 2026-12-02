@@ -1,0 +1,40 @@
+#!/usr/bin/env bash
+# Install the test dependencies for one Home Assistant release into the active
+# environment, ignoring the pins in requirements_test.txt. Requires uv.
+#   minimum: the version from hacs.json
+#   latest:  the newest pytest-homeassistant-custom-component
+set -euo pipefail
+cd "$(dirname "$0")/.."
+
+mypy=$(grep -E '^mypy==' requirements_dev.txt)
+
+case "${1:-}" in
+  minimum)
+    ha=$(python3 -c 'import json; print(json.load(open("hacs.json"))["homeassistant"])')
+    # Oldest test package of this release series, its Home Assistant pin is
+    # replaced with the exact minimum version. Releases before 0.13 do not
+    # declare their Home Assistant version.
+    phcc=$(printf 'pytest-homeassistant-custom-component>=0.13\nhomeassistant==%s.*\n' "${ha%.*}" |
+      uv pip compile - --resolution lowest-direct --no-header --no-annotate --quiet |
+      grep -E '^pytest-homeassistant-custom-component==')
+    uv pip install "$phcc" "$mypy" --override <(printf 'homeassistant==%s\n' "$ha")
+    ;;
+  latest)
+    uv pip install --upgrade pytest-homeassistant-custom-component "$mypy"
+    ;;
+  *)
+    echo "Usage: $0 minimum|latest" >&2
+    exit 2
+    ;;
+esac
+
+# The tests import ai_task, which needs the requirements of camera and
+# conversation in the versions pinned by the installed Home Assistant release.
+mapfile -t requirements < <(python3 -c '
+import json, pathlib, homeassistant.components as c
+for integration in ("camera", "conversation"):
+    manifest = pathlib.Path(c.__path__[0], integration, "manifest.json")
+    print("\n".join(json.loads(manifest.read_text())["requirements"]))')
+uv pip install "${requirements[@]}"
+
+python3 -c 'from homeassistant.const import __version__; print("Home Assistant", __version__)'

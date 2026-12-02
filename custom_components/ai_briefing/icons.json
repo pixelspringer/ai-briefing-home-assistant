@@ -1,0 +1,16 @@
+{
+  "entity": {
+    "sensor": {
+      "briefing": { "default": "mdi:text-box-outline" },
+      "last_run": { "default": "mdi:history" },
+      "prompt": { "default": "mdi:text-box-search-outline" }
+    },
+    "button": {
+      "generate": { "default": "mdi:creation" },
+      "preview": { "default": "mdi:database-search-outline" }
+    }
+  },
+  "services": {
+    "generate": { "service": "mdi:creation" }
+  }
+}
