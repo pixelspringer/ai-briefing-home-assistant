@@ -22,14 +22,16 @@ _TEXTS: dict[str, dict[str, Any]] = {
         "dentist": "Dentist",
         "grandma": "Grandma (80)",
         "briefings": {
-            "bedroom": "Good morning Linda and Joachim! Linda has 2 appointments "
-            "today, the first at **9 am**, and Joachim is at the dentist at "
-            "**10 am**. Sunny and up to 14 °C.",
-            "linda": "Good morning Linda, your team meeting starts at **9 am** "
-            "and the customer meeting at **2 pm**. Sunny, up to 14 °C, and "
-            "your phone is at 45 %.",
+            "bedroom": "# Good morning, Linda and Joachim ☀️\n\n"
+            "Linda has **2 appointments** starting at **9 am**, Joachim is at "
+            "the dentist at **10 am**, and Grandma turns **80** on Saturday. "
+            "Outside it is **sunny at 8 °C** ☀️, up to **14 °C**.",
+            "linda": "# Good morning, Linda 🥐\n\n"
+            "Your team meeting starts at **9 am** and the customer meeting at "
+            "**2 pm**. Outside it is **sunny at 8 °C** ☀️, up to **14 °C**, and "
+            "your phone battery is at **45 %**.",
         },
-        "fallback": "Good morning! Sunny and up to 14 °C today.",
+        "fallback": "# Good morning ☀️\n\nOutside it is **sunny at 8 °C** ☀️, up to **14 °C** today.",
     },
     "de": {
         "ai_task": "Demo-KI",
@@ -44,14 +46,16 @@ _TEXTS: dict[str, dict[str, Any]] = {
         "dentist": "Zahnarzt",
         "grandma": "Oma (80)",
         "briefings": {
-            "schlafzimmer": "Guten Morgen Linda und Joachim! Linda hat heute "
-            "2 Termine, den ersten um **9 Uhr**, Joachim ist um **10 Uhr** beim "
-            "Zahnarzt. Sonnig und bis 14 °C.",
-            "linda": "Guten Morgen Linda, um **9 Uhr** beginnt deine "
-            "Teambesprechung, um **14 Uhr** der Kundentermin. Sonnig, bis "
-            "14 °C, und dein Handy hat noch 45 %.",
+            "schlafzimmer": "# Guten Morgen, Linda und Joachim ☀️\n\n"
+            "Linda hat heute **2 Termine** ab **9 Uhr**, Joachim ist um "
+            "**10 Uhr** beim Zahnarzt und am Samstag wird Oma **80**. Draußen "
+            "ist es **sonnig bei 8 °C** ☀️, später bis **14 °C**.",
+            "linda": "# Guten Morgen, Linda 🥐\n\n"
+            "Heute startet um **9 Uhr** deine Teambesprechung und um **14 Uhr** "
+            "der Kundentermin. Draußen ist es **sonnig bei 8 °C** ☀️, bis "
+            "**14 °C**, und dein Handyakku liegt bei **45 %**.",
         },
-        "fallback": "Guten Morgen! Heute sonnig und bis 14 °C.",
+        "fallback": "# Guten Morgen ☀️\n\nDraußen ist es **sonnig bei 8 °C** ☀️, bis **14 °C**.",
     },
 }
 

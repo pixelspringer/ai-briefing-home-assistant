@@ -36,7 +36,7 @@
       'state': dict({
         'addressed': '**REDACTED**',
         'data_block': '**REDACTED**',
-        'data_hash': 'daee1b88badc8c1c',
+        'data_hash': 'e1d40b03c5ecc7ae',
         'generated_at': '2026-10-26T07:00:00+01:00',
         'last_error': None,
         'last_run_at': '2026-10-26T07:00:00+01:00',

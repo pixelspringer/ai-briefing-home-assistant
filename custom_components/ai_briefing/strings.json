@@ -3,19 +3,22 @@
     "step": {
       "user": {
         "title": "AI Briefing",
-        "description": "Choose the AI Task entity that writes all briefings and the global prompt that applies to all of them. Persons, entities and schedule are set per briefing afterwards via \"Add briefing\".",
+        "description": "Choose the AI Task entity that writes all briefings and the global prompt that applies to all of them. Persons, entities, formatting and schedule are set per briefing afterwards via \"Add briefing\". Default prompts for reference and copying: [Prompt documentation]({prompt_docs_url}).",
         "data": {
           "ai_task_entity": "AI Task entity",
+          "global_prompt_mode": "Global prompt mode",
           "global_prompt": "Global prompt"
         },
         "data_description": {
           "ai_task_entity": "For example from OpenAI, Google Gemini, Anthropic or Ollama. Leave empty to use the default entity for data generation tasks from the AI suggestions settings of Home Assistant.",
-          "global_prompt": "Tone and all rules (addressing, content, times, form). Clear the field to restore the default text. Keep the rule about clock times: skipped runs keep the old text, relative times like \"in an hour\" would become wrong."
+          "global_prompt_mode": "Choose the integration's built-in default prompt or use your own custom prompt below.",
+          "global_prompt": "Role, addressing, greeting and content rules for all briefings. Keep the rule about fixed clock times: skipped runs keep the old text, relative times like \"in an hour\" would become wrong."
         }
       }
     },
     "error": {
-      "ai_task_required": "Choose an AI Task entity or set a default entity for data generation tasks in the AI suggestions settings of Home Assistant."
+      "ai_task_required": "Choose an AI Task entity or set a default entity for data generation tasks in the AI suggestions settings of Home Assistant.",
+      "prompt_required": "Enter a custom prompt or select the integration's default prompt."
     },
     "abort": {
       "single_instance_allowed": "AI Briefing is already set up. Add more briefings on the integration page."
@@ -25,19 +28,22 @@
     "step": {
       "init": {
         "title": "AI Briefing",
-        "description": "AI Task entity and global prompt for all briefings.",
+        "description": "AI Task entity and global prompt for all briefings. Default prompts for reference and copying: [Prompt documentation]({prompt_docs_url}).",
         "data": {
           "ai_task_entity": "AI Task entity",
+          "global_prompt_mode": "Global prompt mode",
           "global_prompt": "Global prompt"
         },
         "data_description": {
           "ai_task_entity": "For example from OpenAI, Google Gemini, Anthropic or Ollama. Leave empty to use the default entity for data generation tasks from the AI suggestions settings of Home Assistant.",
-          "global_prompt": "Tone and all rules (addressing, content, times, form). Clear the field to restore the default text. Keep the rule about clock times: skipped runs keep the old text, relative times like \"in an hour\" would become wrong."
+          "global_prompt_mode": "Choose the integration's built-in default prompt or use your own custom prompt below.",
+          "global_prompt": "Role, addressing, greeting and content rules for all briefings. Keep the rule about fixed clock times: skipped runs keep the old text, relative times like \"in an hour\" would become wrong."
         }
       }
     },
     "error": {
-      "ai_task_required": "Choose an AI Task entity or set a default entity for data generation tasks in the AI suggestions settings of Home Assistant."
+      "ai_task_required": "Choose an AI Task entity or set a default entity for data generation tasks in the AI suggestions settings of Home Assistant.",
+      "prompt_required": "Enter a custom prompt or select the integration's default prompt."
     }
   },
   "config_subentries": {
@@ -82,17 +88,19 @@
         },
         "text": {
           "title": "Briefing: text and schedule",
-          "description": "The extra prompt is added to the global prompt for this briefing only.",
+          "description": "The device prompt controls formatting (such as Markdown heading, bold values and emojis) and optional extra rules for this briefing. Default prompts for reference and copying: [Prompt documentation]({prompt_docs_url}).",
           "data": {
-            "extra_prompt": "Extra prompt",
+            "extra_prompt_mode": "Device prompt mode",
+            "extra_prompt": "Device prompt",
             "max_chars": "Maximum length (characters)",
             "window_hours": "Time window",
             "interval": "Interval",
             "start_time": "Start time"
           },
           "data_description": {
-            "extra_prompt": "Optional, e.g. \"No work appointments on weekends\".",
-            "max_chars": "Up to 500. The sensor state shows the first 250 characters as a quick preview; the full text is in the markdown attribute used by dashboard cards.",
+            "extra_prompt_mode": "Use the integration's default display formatting, your own custom device prompt below, or no device prompt.",
+            "extra_prompt": "Formatting and extra rules for this briefing only, e.g. \"No work appointments on weekends\".",
+            "max_chars": "Up to 500. The sensor state shows the first 250 characters as a quick preview; the full text is in the markdown attribute (and without formatting in plain_text).",
             "window_hours": "Hours from now for weather, to-do lists and calendars without their own lookahead.",
             "interval": "How often the briefing is refreshed. If neither the data nor the part of the day changed, the AI is not called.",
             "start_time": "First run of the day; further runs follow at the interval."
@@ -101,7 +109,8 @@
       },
       "error": {
         "name_required": "Please enter a name.",
-        "name_exists": "A briefing with this name already exists."
+        "name_exists": "A briefing with this name already exists.",
+        "prompt_required": "Enter a custom device prompt, select the default prompt or choose \"No device prompt\"."
       },
       "abort": {
         "reconfigure_successful": "The briefing has been updated."
@@ -109,6 +118,19 @@
     }
   },
   "selector": {
+    "global_prompt_mode": {
+      "options": {
+        "default": "Integration default global prompt",
+        "custom": "Custom global prompt"
+      }
+    },
+    "extra_prompt_mode": {
+      "options": {
+        "default": "Integration default device prompt",
+        "custom": "Custom device prompt",
+        "none": "No device prompt"
+      }
+    },
     "interval": {
       "options": {
         "30": "Every 30 minutes",
@@ -126,6 +148,7 @@
       "briefing": {
         "state_attributes": {
           "markdown": { "name": "Markdown" },
+          "plain_text": { "name": "Plain text" },
           "generated_at": { "name": "Generated at" },
           "char_count": { "name": "Characters" },
           "truncated": { "name": "Truncated" },

@@ -25,6 +25,7 @@ TO_REDACT = {
     "location",
     "markdown",
     "others",
+    "plain_text",
     "prompt",
     "raw_response",
     "shortened_response",

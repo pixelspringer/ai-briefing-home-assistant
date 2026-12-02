@@ -23,6 +23,7 @@ from .const import (
     ATTR_GENERATED_AT,
     ATTR_LAST_ERROR,
     ATTR_MARKDOWN,
+    ATTR_PLAIN_TEXT,
     ATTR_PROMPT,
     ATTR_RAW_PAYLOAD,
     ATTR_RAW_RESPONSE,
@@ -34,6 +35,7 @@ from .const import (
 )
 from .entity import BriefingEntity
 from .manager import BriefingManager
+from .prompt import to_plain_text
 
 PARALLEL_UPDATES = 0
 
@@ -65,7 +67,7 @@ class BriefingTextSensor(BriefingEntity, SensorEntity, RestoreEntity):
 
     _attr_name = None
     _attr_translation_key = "briefing"
-    _unrecorded_attributes = frozenset({ATTR_MARKDOWN, ATTR_DATA_HASH})
+    _unrecorded_attributes = frozenset({ATTR_MARKDOWN, ATTR_PLAIN_TEXT, ATTR_DATA_HASH})
 
     def __init__(self, manager: BriefingManager, subentry: ConfigSubentry) -> None:
         """Initialise."""
@@ -88,6 +90,7 @@ class BriefingTextSensor(BriefingEntity, SensorEntity, RestoreEntity):
         text = state.text or ""
         return {
             ATTR_MARKDOWN: text,
+            ATTR_PLAIN_TEXT: to_plain_text(text),
             ATTR_GENERATED_AT: _iso(state.generated_at),
             ATTR_CHAR_COUNT: len(text),
             ATTR_TRUNCATED: state.truncated,

@@ -7,8 +7,8 @@ All examples come from the [`examples/`](https://github.com/pixelspringer/ai-bri
 | Use case | How |
 | --- | --- |
 | **Wall display or tablet** in the hallway or kitchen | A Markdown card with the `markdown` attribute, see [Dashboard](#dashboard). An interval of 30 or 60 minutes keeps it current; unchanged data does not call the AI. |
-| **TTS after the alarm** | An automation calls `ai_briefing.generate` and passes the returned text to `tts.speak`, see [Read aloud](#read-aloud). |
-| **Push notification** to a phone | An automation sends each new text with the Companion app, see [Push notification](#push-notification). |
+| **TTS after the alarm** | An automation calls `ai_briefing.generate` and passes `briefing.plain_text` to `tts.speak`, see [Read aloud](#read-aloud). |
+| **Push notification** to a phone | An automation sends `plain_text` with the Companion app, see [Push notification](#push-notification). |
 
 ## Dashboard
 
@@ -41,7 +41,7 @@ A greeting at the top of a wall display:
 --8<-- "examples/dashboard.yaml:text-only"
 ```
 
-The state holds at most 250 characters. For longer briefings use the `markdown` attribute as in the other cards.
+With `text_only: true` the card hides its frame and background, placing the heading and body text directly on the dashboard.
 
 ### Diagnostics: data block and prompt
 
@@ -68,7 +68,7 @@ Or five minutes after the alarm of a phone with the Home Assistant Companion app
 --8<-- "examples/automations.yaml:alarm"
 ```
 
-Both remove the `**` of bold times so the speaker does not read them out. Generating on demand always calls the AI; to save calls, read the existing text with `state_attr('sensor.ai_briefing_bedroom', 'markdown')` instead.
+Both use `briefing.plain_text` so heading hashes, bold asterisks and emojis are not read out loud. Generating on demand always calls the AI; to save calls, read the existing text with `state_attr('sensor.ai_briefing_bedroom', 'plain_text')` instead.
 
 ### Push notification
 

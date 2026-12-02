@@ -1,6 +1,9 @@
 # AI Briefing for Home Assistant
 
-AI Briefing writes short briefings for your displays, by default up to 200 characters. Each briefing is its own device with its own persons, entities, addressing and schedule. The text ends up in a sensor and can be used directly in a Markdown card, via TTS or as a notification.
+AI Briefing writes short briefings for your displays, speakers and phones, by default up to 300 characters. Each briefing is its own device with its own persons, entities, addressing, device prompt and schedule. The text is exposed with heading and formatting in the `markdown` attribute (for dashboard cards) and stripped of formatting in `plain_text` (for TTS and notifications).
+
+> ### Good morning, Linda and Joachim ☀️
+> Linda has **2 appointments** starting at **9 am**, Joachim is at the dentist at **10 am**, and Grandma turns **80** on Saturday. Outside it is **sunny at 8 °C** ☀️, up to **14 °C**.
 
 ![Briefing in a Markdown card](assets/screenshots/example-1-light.png#only-light){ width="480" }
 ![Briefing in a Markdown card](assets/screenshots/example-1-dark.png#only-dark){ width="480" }
@@ -12,8 +15,8 @@ AI Briefing writes short briefings for your displays, by default up to 200 chara
 - **Any entities per person or shared:** calendars provide appointments, weather the forecast, to-do lists open items. Any other entity provides its state, unit and a few short attributes.
 - **Calendar lookahead:** each calendar can look further ahead than the time window, e.g. 7 days for a birthday calendar.
 - **Schedule:** interval from 30 minutes to daily. If neither the data nor the part of the day changed since the last run, the AI is not called.
-- **Fully editable prompt:** the code only provides facts, all rules live in the prompt.
-- **Action `ai_briefing.generate`:** generates briefings on demand and returns the text, e.g. for TTS.
+- **Fully editable prompts:** the code only provides facts. Role, addressing and content live in the global prompt; formatting (Markdown heading, bold values and emojis) lives in the device prompt.
+- **Action `ai_briefing.generate`:** generates briefings on demand and returns both `text` (Markdown) and `plain_text` (clean text for TTS and push notifications).
 - **Diagnostics:** view the data block and prompt per briefing, even without calling the AI.
 - **No AI call on restart:** the last text is restored.
 

@@ -6,7 +6,7 @@ Pro Briefing, z. B. „Schlafzimmer“ (IDs bei deutscher Systemsprache):
 
 | Entität | Inhalt |
 | --- | --- |
-| `sensor.ai_briefing_schlafzimmer` | die ersten 250 Zeichen als Zustand (schnelle Info), der vollständige Text steht im Attribut `markdown` |
+| `sensor.ai_briefing_schlafzimmer` | die ersten 250 Zeichen als Zustand (schnelle Info), der vollständige Text steht in den Attributen `markdown` und `plain_text` |
 | `button.ai_briefing_schlafzimmer_erzeugen` | erzeugt das Briefing sofort, auch ohne Änderungen |
 | `sensor.ai_briefing_schlafzimmer_letzter_lauf` | Diagnose: Zeit des letzten Laufs; Ergebnis (neu erzeugt / übersprungen / Datenblock geprüft / Fehler), Dauer, Tokens und letzter Fehler als Attribute |
 | `sensor.ai_briefing_schlafzimmer_prompt` | Diagnose, standardmäßig deaktiviert: Zeichenzahl des Prompts; Datenblock, Prompt, Rohantwort, gekürzte Antwort und Rohdaten als Attribute |
@@ -23,7 +23,8 @@ Attribute des Briefing-Sensors:
 
 | Attribut | Inhalt |
 | --- | --- |
-| `markdown` | der vollständige Text, für Markdown-Karten |
+| `markdown` | der vollständige Text mit Überschrift, Fettdruck und Emojis, für Markdown-Karten |
+| `plain_text` | der vollständige Text ohne Markdown-Syntax und ohne Emojis, ideal für TTS-Sprachausgabe und Push-Nachrichten |
 | `generated_at` | Zeitpunkt der Erzeugung (ISO 8601) |
 | `char_count` | Länge des Texts |
 | `truncated` | `true`, wenn der Text am Satzende abgeschnitten werden musste, siehe [Prompt](prompt.md#zu-lange-antworten) |
@@ -32,7 +33,7 @@ Attribute des Briefing-Sensors:
 | `last_error` | Grund des letzten fehlgeschlagenen Laufs, sonst leer |
 | `data_hash` | Fingerabdruck der Daten, mit dem Änderungen erkannt werden |
 
-`markdown` und `data_hash` sowie die langen Attribute des Prompt-Sensors werden nicht im Recorder gespeichert. Nach einem Neustart wird der letzte Text wiederhergestellt, ohne die KI aufzurufen.
+`markdown`, `plain_text` und `data_hash` sowie die langen Attribute des Prompt-Sensors werden nicht im Recorder gespeichert. Nach einem Neustart wird der letzte Text wiederhergestellt, ohne die KI aufzurufen.
 
 ## Aktion `ai_briefing.generate`
 
@@ -50,18 +51,26 @@ Antwort:
 ```yaml
 briefings:
   - name: Schlafzimmer
-    text: Guten Morgen Linda und Joachim! Linda hat heute 2 Termine, …
+    text: |-
+      # Guten Morgen, Linda und Joachim ☀️
+
+      Linda hat heute **2 Termine** ab **9 Uhr**, …
+    plain_text: Guten Morgen, Linda und Joachim. Linda hat heute 2 Termine ab 9 Uhr, …
     generated_at: "2026-12-01T07:00:00+01:00"
     truncated: false
     addressed:
       - Linda
       - Joachim
     error: null
-text: Guten Morgen Linda und Joachim! Linda hat heute 2 Termine, …
+text: |-
+  # Guten Morgen, Linda und Joachim ☀️
+
+  Linda hat heute **2 Termine** ab **9 Uhr**, …
+plain_text: Guten Morgen, Linda und Joachim. Linda hat heute 2 Termine ab 9 Uhr, …
 ```
 
 - `briefings` enthält einen Eintrag pro gewähltem Briefing.
-- `text` gibt es nur, wenn genau ein Briefing gewählt ist. Nutze dann `{{ briefing.text }}`.
+- `text` und `plain_text` auf oberster Ebene gibt es nur, wenn genau ein Briefing gewählt ist. Nutze dann `{{ briefing.text }}` (mit Markdown) bzw. `{{ briefing.plain_text }}` (ohne Markdown und Emojis, z. B. für `tts.speak`).
 - Schlägt ein Briefing fehl, steht der Grund in seinem Feld `error`, sein `text` ist der bisherige Text (falls vorhanden) und die anderen werden trotzdem erzeugt. Die Aktion selbst schlägt nur fehl, wenn kein Briefing erzeugt werden konnte, z. B. weil die AI-Task-Entität nicht verfügbar ist.
 
 ## Diagnose

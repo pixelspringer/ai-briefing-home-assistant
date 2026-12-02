@@ -4,7 +4,7 @@
 
 AI Briefing selbst kontaktiert keinen externen Dienst. Für jedes erzeugte Briefing übergibt es einen Prompt an die gewählte [AI-Task](https://www.home-assistant.io/integrations/ai_task/)-Entität, und deren Integration schickt ihn an ihren Anbieter. Der Prompt besteht aus:
 
-- dem globalen Prompt und dem Zusatz-Prompt des Briefings,
+- dem globalen Prompt und dem Geräte-Prompt des Briefings,
 - dem [Datenblock](prompt.md#datenblock): Datum, Uhrzeit und Tageszeit, die maximale Länge und die Anzeigenamen der Personen des Briefings,
 - für jede gewählte Entität:
     - **Kalender:** Anzeigename des Kalenders und bis zu 8 Termine mit Uhrzeit, Titel und Ort (Beschreibungen werden nicht gesendet),
@@ -31,7 +31,7 @@ Empfehlungen:
 
 - Termintitel und Orte, To-do-Aufgaben und die Hinweise auf gemeinsame Termine,
 - die Listen der angesprochenen und weiteren Personen,
-- globalen und Zusatz-Prompt, Datenblock, Prompt sowie Roh-, gekürzten und fertigen Text.
+- globalen und Geräte-Prompt, Datenblock, Prompt sowie Roh-, gekürzten und fertigen Text (`markdown` und `plain_text`).
 
 Sichtbar bleiben die Konfiguration (Entitäts-IDs wie `person.linda` oder `calendar.linda_work`, Namen der Briefings), Anzeigenamen von Personen und Entitäten in den Rohdaten, Zustände und Attribute anderer Entitäten, Ergebnisse, Zeiten, Fehler und die AI-Task-Entität. Prüfe die Datei, bevor du sie an ein öffentliches Issue hängst.
 
@@ -54,6 +54,6 @@ Das **Debug-Log** und die Attribute des **Prompt-Sensors** enthalten den vollst�
 - Der Button **Erzeugen**, die Aktion `ai_briefing.generate` und Automationen, die sie nutzen, rufen die KI immer auf.
 - Jeder Wert im Datenblock zählt als Änderung. Zahlen werden auf eine Nachkommastelle gerundet und die aktuelle Temperatur auf ganze Grad, aber eine Entität, deren Zustand sich ständig ändert (z. B. Stromverbrauch), löst fast bei jedem Lauf einen Aufruf aus. Wähle lieber langsam veränderliche Entitäten oder ein längeres Intervall.
 
-**Größe eines Aufrufs:** Der Standard-Prompt hat etwa 1.000 Zeichen, ein Datenblock typischerweise einige hundert bis etwa 2.000 Zeichen. Der Zustand des Prompt-Sensors zeigt die tatsächliche Zeichenzahl; als Faustregel entspricht ein Token etwa 4 Zeichen englischem Text, bei deutschem Text sind es etwas weniger. Die Antwort ist durch die maximale Länge begrenzt, etwa 50 bis 70 Tokens bei 200 Zeichen. Was das kostet, hängt vom Modell ab; ein lokales Modell verursacht keine API-Kosten.
+**Größe eines Aufrufs:** Globaler Standard-Prompt und Standard-Geräte-Prompt haben zusammen knapp 2.000 Zeichen, ein Datenblock typischerweise einige hundert bis etwa 2.000 Zeichen. Der Zustand des Prompt-Sensors zeigt die tatsächliche Zeichenzahl; als Faustregel entspricht ein Token etwa 4 Zeichen englischem Text, bei deutschem Text sind es etwas weniger. Die Antwort ist durch die maximale Länge begrenzt, etwa 75 bis 100 Tokens bei 300 Zeichen. Was das kostet, hängt vom Modell ab; ein lokales Modell verursacht keine API-Kosten.
 
 **`token_usage`:** Das Attribut zeigt die Token-Zahlen des ersten Aufrufs, sofern die AI-Task-Integration sie in ihrer Antwort mitliefert. Viele tun das nicht, dann ist es leer. Die genauen Zahlen zeigt die Verbrauchsübersicht deines Anbieters.

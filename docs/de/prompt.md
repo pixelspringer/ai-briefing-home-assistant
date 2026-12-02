@@ -4,22 +4,90 @@ Der Prompt an die KI besteht aus drei Teilen:
 
 | Teil | Inhalt | Anpassbar |
 | --- | --- | --- |
-| Globaler Prompt | Tonalität und alle Regeln; mit einem Standardtext vorbelegt | ja, im Haupteintrag |
-| Zusatz-Prompt | Ergänzungen für ein Briefing, z. B. „Am Wochenende keine Arbeitstermine“ | ja, pro Briefing |
+| Globaler Prompt | Rolle, Anrede, Begrüßung, Inhalt und Kürze; mit Standardtext vorbelegt | ja, im Haupteintrag |
+| Geräte-Prompt | Darstellung (Markdown-Überschrift, Fettdruck, Emojis) und optionale Regeln pro Gerät; mit Standardtext vorbelegt | ja, pro Briefing |
 | Datenblock | nur Fakten | nein |
 
-Beim Einrichten ist das Feld „Globaler Prompt“ mit einem Standardtext in der Systemsprache vorbelegt (Deutsch bei deutscher Systemsprache, sonst Englisch) und wird mit ihm gespeichert. Leerst du das Feld, nutzt AI Briefing wieder den Standardtext der aktuellen Systemsprache. Der Datenblock folgt immer der Systemsprache. Für Briefings in einer anderen Sprache schreib das in den globalen Prompt, z. B. „Antworte immer auf Französisch“; der Datenblock bleibt dann englisch bzw. deutsch (siehe [Einschränkungen und Sprachen](limitations.md#sprachen)).
+Sowohl beim **globalen Prompt** als auch beim **Geräte-Prompt** wählst du über eine Auswahlbox den Modus:
+
+- **Standard-Globaler-Prompt der Integration / Standard-Geräte-Prompt der Integration:** nutzt immer den mitgelieferten Standardtext in der Systemsprache (Deutsch bei deutscher Systemsprache, sonst Englisch). Im Textfeld darunter steht der Standardtext bereits als Vorlage bereit.
+- **Eigener Globaler Prompt / Eigener Geräte-Prompt:** verwendet deinen eigenen Text im Feld darunter. Möchtest du später zum Werkszustand zurückkehren, stellst du die Auswahlbox einfach wieder auf die Standard-Option der Integration.
+- **Kein Geräte-Prompt** (nur pro Briefing): hängt keinen Geräte-Prompt an den globalen Prompt an.
+
+Der Datenblock folgt immer der Systemsprache. Für Briefings in einer anderen Sprache schreib das in den globalen Prompt, z. B. „Antworte immer auf Französisch“; der Datenblock bleibt dann englisch bzw. deutsch (siehe [Einschränkungen und Sprachen](limitations.md#sprachen)).
 
 Alles im Prompt geht an den KI-Anbieter, siehe [Datenschutz und Kosten](privacy.md).
+
+## Standard-Prompts zum Kopieren
+
+Falls du ein Feld geleert oder verändert hast, kannst du die mitgelieferten Standardtexte hier direkt herauskopieren.
+
+### Globaler Standard-Prompt
+
+```markdown
+# Rolle
+Du bist ein freundlicher Assistent im Smart Home und schreibst ein kurzes Briefing für den Haushalt. Schreibe höflich, motivierend und direkt auf den Punkt, ohne Floskeln und ohne Aufzählungszeichen.
+
+# Anrede und Begrüßung
+Sprich die Personen unter „Angesprochen“ direkt an: eine Person mit „du“, mehrere mit „ihr“. Erwähne alle unter „Weitere Personen“ in der dritten Person mit Namen.
+
+Beginne mit einer kurzen, lockeren Begrüßung mit den Namen aus „Angesprochen“, passend zur Tageszeit in Klammern bei „Jetzt“:
+
+- morgens:
+  - Guten Morgen, Linda
+- mittags / nachts:
+  - Hey Linda
+  - Hallo Linda
+  - Hi Linda
+  **Niemals „Guten Mittag“, „Guten Nachmittag“ oder „Gute Nacht“.**
+- abends:
+  - Guten Abend, Linda
+  - Schönen Abend, Linda
+
+Die Namen sind nur Beispiele. Setze die tatsächlichen Namen aus „Angesprochen“ ein (stehen dort keine, begrüße ohne Namen). Wähle zufällig eine Variante des passenden Zeitfensters, bleib aber ausschließlich bei diesen Formulierungen.
+
+# Inhalt und Kürze
+Nenne nur das Wichtigste aus den Daten, etwa Anzahl und wichtigste Termine, das Wetter in wenigen Worten und besondere Hinweise wie Geburtstage oder auffällige Zustände. **Erfinde nichts, was nicht in den Daten steht.** Lass leere Bereiche weg.
+
+Nenne Termine immer mit fester Uhrzeit, nie relativ wie „in einer Stunde“. Stelle Uhrzeiten, wenn die Minuten 00 sind, ohne Minuten dar (z. B. „10 Uhr“ statt „10:00 Uhr“) und Zahlenwerte nie mit Nachkommastelle. Halte die maximale Länge aus den Daten ein und antworte ausschließlich mit dem Briefing.
+```
+
+### Standard-Geräte-Prompt
+
+```markdown
+# Darstellung
+Antworte in Markdown. Setze die Begrüßung als Überschrift mit genau einer Raute (`# ...`). Schreibe darunter zwei bis vier kurze Sätze als Fließtext, ohne weitere Überschriften, ohne Aufzählungszeichen und ohne Anführungszeichen. Schreibe wichtige Werte und markante Informationen (wie Uhrzeiten und Temperaturen) fett, zum Beispiel **10 Uhr**, **17:30 Uhr** oder **bewölkt bei 6 °C**. Die Überschrift zählt bei der maximalen Länge mit.
+
+# Emojis
+Emojis sind verboten, mit genau zwei Ausnahmen:
+
+1. **Ende der Überschrift:** genau ein zufälliges Emoji passend zur Tageszeit bei „Jetzt“:
+   - morgens: ☀️ 🌞 🐓 🥐
+   - mittags: ☀️ 🌤️ 👋 🙌 🌻
+   - abends: 🌇 🌆 🌙 🛋️ ✨
+   - nachts: 🌙 🌛 🌌 ⭐ 😴 🦉
+
+2. **Direkt hinter der Wetterangabe** (z. B. **bewölkt bei 6 °C** ☁️): genau ein Emoji passend zum Wetterzustand:
+   - sonnig: ☀️ | klar (nachts): 🌙
+   - teilweise bewölkt: 🌤️ | bewölkt: ☁️
+   - Regen, Starkregen: 🌧️
+   - Gewitter, Gewitter mit Regen, Unwetter: ⛈️
+   - Schnee, Schneeregen, Hagel: ❄️
+   - Nebel: 🌫️ | windig, windig und bewölkt: 💨
+   (Ohne Wetterzustand in den Daten kein Emoji.)
+```
+
+!!! tip "Reines Vorlese-Gerät (TTS)"
+    Nutzt du ein Briefing für Dashboard **und** Sprachausgabe, liefert das Attribut `plain_text` den Text automatisch ohne `#`, `**` und Emojis. Legst du dagegen ein Briefing ausschließlich für einen Lautsprecher an, kannst du als eigenen Geräte-Prompt z. B. schreiben: `Schreibe zwei bis vier kurze Sätze als reinen Vorlesetext ohne Überschrift, ohne Markdown und ohne Emojis.`
 
 ## Datenblock
 
 Der Datenblock des Briefings „Schlafzimmer“ aus den Screenshots:
 
 ```text
-Jetzt: Dienstag, 01.12.2026, 07:16 Uhr (Morgen)
+Jetzt: Dienstag, 01.12.2026, 07:16 Uhr (morgens)
 Angesprochen: Linda, Joachim
-Maximale Länge: 200 Zeichen
+Maximale Länge: 300 Zeichen
 
 Linda:
 - Arbeit Linda (nächste 12 Std.): 2 Termine
