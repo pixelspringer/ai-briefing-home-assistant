@@ -13,9 +13,11 @@ case "${1:-}" in
     ha=$(python3 -c 'import json; print(json.load(open("hacs.json"))["homeassistant"])')
     # Oldest test package of this release series, its Home Assistant pin is
     # replaced with the exact minimum version. Releases before 0.13 do not
-    # declare their Home Assistant version.
+    # declare their Home Assistant version. The exact Python version is passed
+    # on, newer releases require a minimum patch version.
     phcc=$(printf 'pytest-homeassistant-custom-component>=0.13\nhomeassistant==%s.*\n' "${ha%.*}" |
-      uv pip compile - --resolution lowest-direct --no-header --no-annotate --quiet |
+      uv pip compile - --python-version "$(python3 -c 'import platform; print(platform.python_version())')" \
+        --resolution lowest-direct --no-header --no-annotate --quiet |
       grep -E '^pytest-homeassistant-custom-component==')
     uv pip install "$phcc" "$mypy" --override <(printf 'homeassistant==%s\n' "$ha")
     ;;
