@@ -2,6 +2,7 @@
   "domain": "ai_briefing",
   "name": "AI Briefing",
   "after_dependencies": ["ai_task", "calendar", "todo", "weather"],
+  "categories": ["productivity_information", "ai_voice"],
   "codeowners": ["@marc-teuber"],
   "config_flow": true,
   "dependencies": [],
@@ -11,5 +12,5 @@
   "issue_tracker": "https://github.com/pixelspringer/ai-briefing-home-assistant/issues",
   "requirements": [],
   "single_config_entry": true,
-  "version": "1.0.0"
+  "version": "1.0.1"
 }

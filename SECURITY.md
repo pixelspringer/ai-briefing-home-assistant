@@ -6,7 +6,7 @@ Only the latest release of AI Briefing receives security fixes. Please update be
 
 | Version | Supported |
 | --- | --- |
-| Latest release (currently 1.0.0) | Yes |
+| Latest release | Yes |
 | Older releases | No |
 
 AI Briefing requires Home Assistant 2026.3.0 or newer. Vulnerabilities in Home Assistant itself or in an AI Task integration belong to the [Home Assistant project](https://www.home-assistant.io/security/) or the respective integration.
