@@ -23,6 +23,7 @@ from .const import (
     CONF_AI_TASK_ENTITY,
     CONF_CALENDAR_LOOKAHEAD,
     CONF_EXTRA_PROMPT,
+    CONF_EXTRA_PROMPT_MODE,
     CONF_GLOBAL_PROMPT,
     CONF_INTERVAL,
     CONF_MAX_CHARS,
@@ -32,6 +33,8 @@ from .const import (
     CONF_SHARED_ENTITIES,
     CONF_START_TIME,
     CONF_WINDOW_HOURS,
+    DEFAULT_EXTRA_PROMPT_DE,
+    DEFAULT_EXTRA_PROMPT_EN,
     DEFAULT_GLOBAL_PROMPT_DE,
     DEFAULT_GLOBAL_PROMPT_EN,
     DEFAULT_INTERVAL,
@@ -42,6 +45,8 @@ from .const import (
     ISSUE_AI_TASK_NOT_SET,
     ISSUE_AI_TASK_UNAVAILABLE,
     MAX_MAX_CHARS,
+    PROMPT_MODE_CUSTOM,
+    PROMPT_MODE_NONE,
     RESULT_ERROR,
     RESULT_GENERATED,
     RESULT_PREVIEW,
@@ -157,6 +162,19 @@ class BriefingManager:
             return DEFAULT_GLOBAL_PROMPT_DE
         return DEFAULT_GLOBAL_PROMPT_EN
 
+    def extra_prompt(self, sub: ConfigSubentry) -> str:
+        """Device prompt of a briefing: default, custom or none."""
+        data = sub.data
+        custom = str(data.get(CONF_EXTRA_PROMPT) or "").strip()
+        mode = data.get(CONF_EXTRA_PROMPT_MODE)
+        if mode == PROMPT_MODE_NONE:
+            return ""
+        if mode == PROMPT_MODE_CUSTOM or (mode is None and custom):
+            return custom
+        if is_german(self.language):
+            return DEFAULT_EXTRA_PROMPT_DE
+        return DEFAULT_EXTRA_PROMPT_EN
+
     @property
     def briefings(self) -> dict[str, ConfigSubentry]:
         """All briefing subentries keyed by subentry id."""
@@ -220,7 +238,7 @@ class BriefingManager:
         prompt = build_instructions(
             block,
             global_prompt=self.global_prompt,
-            extra_prompt=data.get(CONF_EXTRA_PROMPT),
+            extra_prompt=self.extra_prompt(sub),
             language=self.language,
         )
         return payload, block, prompt
@@ -295,7 +313,7 @@ class BriefingManager:
         fingerprint = data_hash(
             payload,
             self.language,
-            rules=join_rules(self.global_prompt, sub.data.get(CONF_EXTRA_PROMPT)),
+            rules=join_rules(self.global_prompt, self.extra_prompt(sub)),
             entity_id=entity_id,
         )
         if (

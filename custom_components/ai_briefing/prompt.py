@@ -33,10 +33,10 @@ WEEKDAYS_EN = [
 ]
 
 DAYPARTS_DE = {
-    "morning": "Morgen",
-    "midday": "Mittag",
-    "evening": "Abend",
-    "night": "Nacht",
+    "morning": "morgens",
+    "midday": "mittags",
+    "evening": "abends",
+    "night": "nachts",
 }
 
 CONDITIONS_DE = {
@@ -375,6 +375,46 @@ def build_shorten_instruction(
 
 _QUOTE_PAIRS = [('"', '"'), ("„", "“"), ("“", "”"), ("'", "'"), ("«", "»"), ("»", "«")]
 _PREFIX_RE = re.compile(r"^(briefing|antwort|answer)\s*:\s*", re.IGNORECASE)
+_EMOJI_RE = re.compile(
+    r"[\U0001F000-\U0001FAFF\u2300-\u23FF\u2600-\u27BF\u2B50\u2B55\uFE0E\uFE0F\u200D]+"
+)
+_HEADING_RE = re.compile(r"^#{1,6}\s+(.*)$")
+_LINE_PREFIX_RE = re.compile(r"^(?:>\s*|[-*+]\s+)")
+_LINK_RE = re.compile(r"\[([^\]]+)\]\([^)]*\)")
+_INLINE_MD_RE = re.compile(r"(\*\*|__|~~|`)(.+?)\1|(?<!\w)_([^_]+)_(?!\w)|\*([^*]+)\*")
+
+
+def _strip_inline_md(line: str) -> str:
+    """Remove inline Markdown formatting and emojis from one line."""
+    line = _EMOJI_RE.sub("", line)
+    line = _LINK_RE.sub(r"\1", line)
+    prev = None
+    while prev != line:
+        prev = line
+        line = _INLINE_MD_RE.sub(
+            lambda m: m.group(2) or m.group(3) or m.group(4) or "", line
+        )
+    line = re.sub(r"\s+([,.;:!?])", r"\1", line)
+    return re.sub(r"\s+", " ", line).strip()
+
+
+def to_plain_text(text: str | None) -> str:
+    """Plain single-paragraph text without Markdown or emojis (for TTS / push)."""
+    cleaned = clean_output(text)
+    if not cleaned:
+        return ""
+    raw_lines = [line for line in cleaned.splitlines() if line.strip()]
+    parts: list[str] = []
+    for idx, raw in enumerate(raw_lines):
+        heading = _HEADING_RE.match(raw)
+        content = heading.group(1) if heading else _LINE_PREFIX_RE.sub("", raw)
+        part = _strip_inline_md(content)
+        if not part:
+            continue
+        if heading and idx < len(raw_lines) - 1 and part[-1] not in ".!?:;,":
+            part += "."
+        parts.append(part)
+    return " ".join(parts)
 
 
 def clean_output(text: str | None) -> str:

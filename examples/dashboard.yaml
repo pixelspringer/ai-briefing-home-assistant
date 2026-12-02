@@ -3,7 +3,6 @@
 # --8<-- [start:briefing]
 # Briefing with the time it was generated
 type: markdown
-title: AI Briefing
 content: >-
   {{ state_attr('sensor.ai_briefing_bedroom', 'markdown') }}
 
@@ -30,7 +29,7 @@ cards:
 # Plain variant without a card frame, e.g. as a greeting at the top of a dashboard
 type: markdown
 text_only: true
-content: "### {{ states('sensor.ai_briefing_bedroom') }}"
+content: "{{ state_attr('sensor.ai_briefing_bedroom', 'markdown') }}"
 # --8<-- [end:text-only]
 
 ---

@@ -7,8 +7,8 @@ Alle Beispiele stammen aus dem Ordner [`examples/`](https://github.com/pixelspri
 | Anwendungsfall | Umsetzung |
 | --- | --- |
 | **Wanddisplay oder Tablet** im Flur oder in der Küche | Eine Markdown-Karte mit dem Attribut `markdown`, siehe [Dashboard](#dashboard). Ein Intervall von 30 oder 60 Minuten hält es aktuell; unveränderte Daten rufen die KI nicht auf. |
-| **TTS nach dem Wecker** | Eine Automation ruft `ai_briefing.generate` auf und gibt den Text an `tts.speak` weiter, siehe [Vorlesen](#vorlesen). |
-| **Push-Nachricht** aufs Handy | Eine Automation schickt jeden neuen Text über die Companion-App, siehe [Push-Nachricht](#push-nachricht). |
+| **TTS nach dem Wecker** | Eine Automation ruft `ai_briefing.generate` auf und gibt `briefing.plain_text` an `tts.speak` weiter, siehe [Vorlesen](#vorlesen). |
+| **Push-Nachricht** aufs Handy | Eine Automation schickt `plain_text` über die Companion-App, siehe [Push-Nachricht](#push-nachricht). |
 
 ## Dashboard
 
@@ -41,7 +41,7 @@ Eine Begrüßung oben auf einem Wanddisplay:
 --8<-- "examples/dashboard.yaml:text-only"
 ```
 
-Der Zustand fasst höchstens 250 Zeichen. Für längere Briefings nimm wie in den anderen Karten das Attribut `markdown`.
+Mit `text_only: true` blendet die Karte Rahmen und Hintergrund aus, sodass Überschrift und Fließtext frei oben auf dem Dashboard stehen.
 
 ### Diagnose: Datenblock und Prompt
 
@@ -68,7 +68,7 @@ Oder fünf Minuten nach dem Wecker eines Handys mit der Home-Assistant-Companion
 --8<-- "examples/automations.yaml:alarm"
 ```
 
-Beide entfernen die `**` fett gedruckter Uhrzeiten, damit der Lautsprecher sie nicht vorliest. Erzeugen auf Abruf ruft die KI immer auf; um Aufrufe zu sparen, lies stattdessen den vorhandenen Text mit `state_attr('sensor.ai_briefing_bedroom', 'markdown')`.
+Beide nutzen `briefing.plain_text`, damit Überschriften-Rauten, Fettdruck-Sternchen und Emojis nicht mit vorgelesen werden. Erzeugen auf Abruf ruft die KI immer auf; um Aufrufe zu sparen, lies stattdessen den vorhandenen Text mit `state_attr('sensor.ai_briefing_bedroom', 'plain_text')`.
 
 ### Push-Nachricht
 

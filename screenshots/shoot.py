@@ -370,7 +370,7 @@ async def set_up(ha: HomeAssistant, language: str) -> None:
     )["result"]
     entry_id = entry["entry_id"]
     schedule = {
-        "max_chars": 200,
+        "max_chars": 300,
         "window_hours": 12,
         "interval": "60",
         "start_time": "05:00:00",

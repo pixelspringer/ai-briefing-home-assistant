@@ -19,8 +19,8 @@
         entity_id: tts.home_assistant_cloud
       data:
         media_player_entity_id: media_player.bedroom_speaker
-        # Remove the Markdown, so the speaker does not read out the asterisks
-        message: "{{ briefing.text | replace('**', '') }}"
+        # plain_text has no Markdown or emojis, ready for text-to-speech
+        message: "{{ briefing.plain_text }}"
 # --8<-- [end:morning]
 
 # --8<-- [start:alarm]
@@ -42,7 +42,7 @@
         entity_id: tts.home_assistant_cloud
       data:
         media_player_entity_id: media_player.bedroom_speaker
-        message: "{{ briefing.text | replace('**', '') }}"
+        message: "{{ briefing.plain_text }}"
 # --8<-- [end:alarm]
 
 # --8<-- [start:push]
@@ -64,5 +64,5 @@
     - action: notify.mobile_app_lindas_phone
       data:
         title: AI Briefing
-        message: "{{ trigger.to_state.attributes.markdown | replace('**', '') }}"
+        message: "{{ trigger.to_state.attributes.plain_text }}"
 # --8<-- [end:push]

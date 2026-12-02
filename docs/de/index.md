@@ -1,6 +1,9 @@
 # AI Briefing für Home Assistant
 
-AI Briefing schreibt kurze Briefings für deine Displays, standardmäßig mit höchstens 200 Zeichen. Jedes Briefing ist ein eigenes Gerät mit eigenen Personen, Entitäten, eigener Anrede und eigenem Zeitplan. Der Text landet in einem Sensor und lässt sich direkt in einer Markdown-Karte, per TTS oder als Benachrichtigung nutzen.
+AI Briefing schreibt kurze Briefings für deine Displays, Lautsprecher und Handys, standardmäßig mit höchstens 300 Zeichen. Jedes Briefing ist ein eigenes Gerät mit eigenen Personen, Entitäten, eigener Anrede, eigenem Geräte-Prompt und eigenem Zeitplan. Der Text landet mit Überschrift und Formatierung im Attribut `markdown` (für Dashboard-Karten) sowie bereinigt im Attribut `plain_text` (für TTS und Benachrichtigungen).
+
+> ### Guten Morgen, Linda und Joachim ☀️
+> Linda hat heute **2 Termine** ab **9 Uhr**, Joachim ist um **10 Uhr** beim Zahnarzt und am Samstag wird Oma **80**. Draußen ist es **sonnig bei 8 °C** ☀️, später bis **14 °C**.
 
 ![Briefing in einer Markdown-Karte](assets/screenshots/example-1-light.png#only-light){ width="480" }
 ![Briefing in einer Markdown-Karte](assets/screenshots/example-1-dark.png#only-dark){ width="480" }
@@ -12,8 +15,8 @@ AI Briefing schreibt kurze Briefings für deine Displays, standardmäßig mit h�
 - **Beliebige Entitäten je Person oder gemeinsam:** Kalender liefern Termine, Wetter die Vorhersage, To-do-Listen offene Aufgaben. Jede andere Entität liefert Zustand, Einheit und ein paar kurze Attribute.
 - **Kalender-Vorlauf:** Jeder Kalender kann weiter vorausschauen als das Zeitfenster, z. B. 7 Tage für einen Geburtstagskalender.
 - **Zeitplan:** Intervall von 30 Minuten bis täglich. Haben sich seit dem letzten Lauf weder Daten noch Tageszeit geändert, wird die KI nicht aufgerufen.
-- **Vollständig anpassbarer Prompt:** Der Code liefert nur Fakten, alle Regeln stehen im Prompt.
-- **Aktion `ai_briefing.generate`:** erzeugt Briefings auf Abruf und gibt den Text zurück, z. B. für TTS.
+- **Vollständig anpassbare Prompts:** Der Code liefert nur Fakten. Rolle, Anrede und Inhalt stehen im globalen Prompt, die Darstellung (Markdown-Überschrift, Fettdruck, Emojis) im Geräte-Prompt.
+- **Aktion `ai_briefing.generate`:** erzeugt Briefings auf Abruf und liefert sowohl `text` (Markdown) als auch `plain_text` (bereinigt für TTS und Push).
 - **Diagnose:** Datenblock und Prompt pro Briefing ansehen, auch ohne die KI aufzurufen.
 - **Kein KI-Aufruf beim Neustart:** Der letzte Text wird wiederhergestellt.
 

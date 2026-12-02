@@ -9,8 +9,13 @@ from homeassistant.helpers import device_registry as dr
 from pytest_homeassistant_custom_component.common import MockConfigEntry
 
 from custom_components.ai_briefing.const import (
+    DEFAULT_EXTRA_PROMPT_EN,
     DEFAULT_GLOBAL_PROMPT_EN,
+    DOCS_PROMPT_URL_EN,
     DOMAIN,
+    PROMPT_MODE_CUSTOM,
+    PROMPT_MODE_DEFAULT,
+    PROMPT_MODE_NONE,
     SUBENTRY_BRIEFING,
 )
 
@@ -23,7 +28,12 @@ async def test_config_flow(hass: HomeAssistant, backends: FakeBackends) -> None:
     )
     assert result["type"] is FlowResultType.FORM
     assert result["step_id"] == "user"
-    assert set(result["data_schema"].schema) == {"ai_task_entity", "global_prompt"}
+    assert set(result["data_schema"].schema) == {
+        "ai_task_entity",
+        "global_prompt_mode",
+        "global_prompt",
+    }
+    assert result["description_placeholders"] == {"prompt_docs_url": DOCS_PROMPT_URL_EN}
 
     # Without an entity, Home Assistant needs a default AI Task entity
     result = await hass.config_entries.flow.async_configure(
@@ -32,8 +42,25 @@ async def test_config_flow(hass: HomeAssistant, backends: FakeBackends) -> None:
     assert result["type"] is FlowResultType.FORM
     assert result["errors"] == {"ai_task_entity": "ai_task_required"}
 
+    # Custom mode requires non-empty text
     result = await hass.config_entries.flow.async_configure(
-        result["flow_id"], {"ai_task_entity": "ai_task.test", "global_prompt": "  "}
+        result["flow_id"],
+        {
+            "ai_task_entity": "ai_task.test",
+            "global_prompt_mode": PROMPT_MODE_CUSTOM,
+            "global_prompt": "   ",
+        },
+    )
+    assert result["type"] is FlowResultType.FORM
+    assert result["errors"] == {"global_prompt": "prompt_required"}
+
+    result = await hass.config_entries.flow.async_configure(
+        result["flow_id"],
+        {
+            "ai_task_entity": "ai_task.test",
+            "global_prompt_mode": PROMPT_MODE_DEFAULT,
+            "global_prompt": "  ",
+        },
     )
     await hass.async_block_till_done()
     assert result["type"] is FlowResultType.CREATE_ENTRY
@@ -92,6 +119,21 @@ async def test_options_flow(
         "global_prompt": "Sei witzig.",
     }
     assert mock_entry.runtime_data.global_prompt == "Sei witzig."
+
+    # Switching the dropdown back to default resets the custom prompt
+    result = await hass.config_entries.options.async_init(mock_entry.entry_id)
+    result = await hass.config_entries.options.async_configure(
+        result["flow_id"],
+        {
+            "ai_task_entity": "ai_task.other",
+            "global_prompt_mode": PROMPT_MODE_DEFAULT,
+            "global_prompt": "Sei witzig.",
+        },
+    )
+    assert result["type"] is FlowResultType.CREATE_ENTRY
+    await hass.async_block_till_done()
+    assert mock_entry.options == {"ai_task_entity": "ai_task.other"}
+    assert mock_entry.runtime_data.global_prompt == DEFAULT_GLOBAL_PROMPT_EN
 
 
 async def test_add_briefing(
@@ -160,6 +202,20 @@ async def test_add_briefing(
     result = await hass.config_entries.subentries.async_configure(
         result["flow_id"],
         {
+            "extra_prompt_mode": PROMPT_MODE_CUSTOM,
+            "extra_prompt": "   ",
+            "max_chars": 150.0,
+            "window_hours": 10.0,
+            "interval": "240",
+            "start_time": "06:00:00",
+        },
+    )
+    assert result["errors"] == {"extra_prompt": "prompt_required"}
+
+    result = await hass.config_entries.subentries.async_configure(
+        result["flow_id"],
+        {
+            "extra_prompt_mode": PROMPT_MODE_CUSTOM,
             "extra_prompt": " Sei knapp. ",
             "max_chars": 150.0,
             "window_hours": 10.0,
@@ -181,6 +237,7 @@ async def test_add_briefing(
         },
         "shared_entities": ["calendar.birthdays", "weather.home"],
         "calendar_lookahead": {"calendar.joachim": 1, "calendar.birthdays": 168},
+        "extra_prompt_mode": PROMPT_MODE_CUSTOM,
         "extra_prompt": "Sei knapp.",
         "max_chars": 150,
         "window_hours": 10,
@@ -240,6 +297,7 @@ async def test_reconfigure_briefing(
     result = await hass.config_entries.subentries.async_configure(
         result["flow_id"],
         {
+            "extra_prompt_mode": PROMPT_MODE_NONE,
             "max_chars": 120,
             "window_hours": 12,
             "interval": "1440",
@@ -249,11 +307,43 @@ async def test_reconfigure_briefing(
     assert result["type"] is FlowResultType.ABORT
     assert result["reason"] == "reconfigure_successful"
     await hass.async_block_till_done()
-    data = mock_entry.subentries[joachim.subentry_id].data
-    assert data["max_chars"] == 120
-    assert data["interval"] == "1440"
-    assert data["extra_prompt"] == ""
-    assert data["shared_entities"] == []
+    sub = mock_entry.subentries[joachim.subentry_id]
+    assert sub.data["max_chars"] == 120
+    assert sub.data["interval"] == "1440"
+    assert sub.data["extra_prompt_mode"] == PROMPT_MODE_NONE
+    assert sub.data["extra_prompt"] == ""
+    assert sub.data["shared_entities"] == []
+    assert mock_entry.runtime_data.extra_prompt(sub) == ""
+
+    # Switching a reconfigured briefing back to the integration default prompt
+    result = await mock_entry.start_subentry_reconfigure_flow(hass, joachim.subentry_id)
+    result = await hass.config_entries.subentries.async_configure(
+        result["flow_id"],
+        {"name": "Joachim", "persons": ["person.joachim", "person.linda"]},
+    )
+    result = await hass.config_entries.subentries.async_configure(
+        result["flow_id"], {"addressed": ["person.joachim"]}
+    )
+    result = await hass.config_entries.subentries.async_configure(
+        result["flow_id"],
+        {"Joachim": ["calendar.joachim"], "Linda": ["calendar.linda"]},
+    )
+    result = await hass.config_entries.subentries.async_configure(result["flow_id"], {})
+    result = await hass.config_entries.subentries.async_configure(
+        result["flow_id"],
+        {
+            "extra_prompt_mode": PROMPT_MODE_DEFAULT,
+            "max_chars": 300,
+            "window_hours": 12,
+            "interval": "1440",
+            "start_time": "05:30:00",
+        },
+    )
+    assert result["type"] is FlowResultType.ABORT
+    await hass.async_block_till_done()
+    sub = mock_entry.subentries[joachim.subentry_id]
+    assert sub.data["extra_prompt_mode"] == PROMPT_MODE_DEFAULT
+    assert mock_entry.runtime_data.extra_prompt(sub) == DEFAULT_EXTRA_PROMPT_EN
 
     # removing a briefing removes its entities and its device
     assert hass.config_entries.async_remove_subentry(mock_entry, joachim.subentry_id)

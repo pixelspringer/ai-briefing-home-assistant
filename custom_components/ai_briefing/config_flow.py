@@ -26,7 +26,9 @@ from .const import (
     CONF_AI_TASK_ENTITY,
     CONF_CALENDAR_LOOKAHEAD,
     CONF_EXTRA_PROMPT,
+    CONF_EXTRA_PROMPT_MODE,
     CONF_GLOBAL_PROMPT,
+    CONF_GLOBAL_PROMPT_MODE,
     CONF_INTERVAL,
     CONF_MAX_CHARS,
     CONF_NAME,
@@ -35,16 +37,25 @@ from .const import (
     CONF_SHARED_ENTITIES,
     CONF_START_TIME,
     CONF_WINDOW_HOURS,
+    DEFAULT_EXTRA_PROMPT_DE,
+    DEFAULT_EXTRA_PROMPT_EN,
     DEFAULT_GLOBAL_PROMPT_DE,
     DEFAULT_GLOBAL_PROMPT_EN,
     DEFAULT_INTERVAL,
     DEFAULT_MAX_CHARS,
     DEFAULT_START_TIME,
     DEFAULT_WINDOW_HOURS,
+    DOCS_PROMPT_URL_DE,
+    DOCS_PROMPT_URL_EN,
     DOMAIN,
+    EXTRA_PROMPT_MODES,
+    GLOBAL_PROMPT_MODES,
     INTERVALS,
     MAX_MAX_CHARS,
     MIN_MAX_CHARS,
+    PROMPT_MODE_CUSTOM,
+    PROMPT_MODE_DEFAULT,
+    PROMPT_MODE_NONE,
     SUBENTRY_BRIEFING,
 )
 from .llm import default_ai_task_entity
@@ -56,6 +67,16 @@ def default_global_prompt(language: str | None) -> str:
     return DEFAULT_GLOBAL_PROMPT_DE if is_german(language) else DEFAULT_GLOBAL_PROMPT_EN
 
 
+def default_extra_prompt(language: str | None) -> str:
+    """Default text of the device prompt for the HA language."""
+    return DEFAULT_EXTRA_PROMPT_DE if is_german(language) else DEFAULT_EXTRA_PROMPT_EN
+
+
+def prompt_docs_url(language: str | None) -> str:
+    """Documentation URL showing the default prompts for copy & paste."""
+    return DOCS_PROMPT_URL_DE if is_german(language) else DOCS_PROMPT_URL_EN
+
+
 def _opt(key: str, value: Any) -> vol.Optional:
     """Optional field pre-filled via suggested_value so it can be cleared."""
     if value in (None, "", [], {}):
@@ -63,12 +84,46 @@ def _opt(key: str, value: Any) -> vol.Optional:
     return vol.Optional(key, description={"suggested_value": value})
 
 
-def _entry_schema(current: dict[str, Any], language: str | None) -> vol.Schema:
+def _resolve_prompt(
+    user_input: dict[str, Any],
+    *,
+    mode_key: str,
+    text_key: str,
+    prev_mode: str,
+    default_text: str,
+) -> tuple[str, str, str | None]:
+    """Resolve (mode, stored_text, error) from a prompt mode dropdown and text box."""
+    chosen = str(user_input.get(mode_key) or PROMPT_MODE_DEFAULT)
+    text = str(user_input.get(text_key) or "").strip()
+    if chosen == PROMPT_MODE_NONE:
+        return PROMPT_MODE_NONE, "", None
+    if chosen == PROMPT_MODE_CUSTOM:
+        if not text:
+            return PROMPT_MODE_CUSTOM, "", "prompt_required"
+        return PROMPT_MODE_CUSTOM, text, None
+    if prev_mode == PROMPT_MODE_DEFAULT and text and text != default_text.strip():
+        return PROMPT_MODE_CUSTOM, text, None
+    return PROMPT_MODE_DEFAULT, "", None
+
+
+def _entry_schema(
+    current: dict[str, Any], language: str | None, *, prev_mode: str
+) -> vol.Schema:
+    mode = current.get(CONF_GLOBAL_PROMPT_MODE) or prev_mode
     return vol.Schema(
         {
             _opt(
                 CONF_AI_TASK_ENTITY, current.get(CONF_AI_TASK_ENTITY)
             ): selector.EntitySelector(selector.EntitySelectorConfig(domain="ai_task")),
+            vol.Required(CONF_GLOBAL_PROMPT_MODE, default=mode): (
+                selector.SelectSelector(
+                    selector.SelectSelectorConfig(
+                        options=GLOBAL_PROMPT_MODES,
+                        translation_key=CONF_GLOBAL_PROMPT_MODE,
+                        mode=selector.SelectSelectorMode.DROPDOWN,
+                    )
+                )
+            ),
             _opt(
                 CONF_GLOBAL_PROMPT,
                 current.get(CONF_GLOBAL_PROMPT) or default_global_prompt(language),
@@ -77,21 +132,31 @@ def _entry_schema(current: dict[str, Any], language: str | None) -> vol.Schema:
     )
 
 
-def _entry_errors(hass: HomeAssistant, user_input: dict[str, Any]) -> dict[str, str]:
-    """Without an AI Task entity, Home Assistant needs a default one."""
-    if user_input.get(CONF_AI_TASK_ENTITY) or default_ai_task_entity(hass):
-        return {}
-    return {CONF_AI_TASK_ENTITY: "ai_task_required"}
-
-
-def _clean_entry(user_input: dict[str, Any]) -> dict[str, Any]:
-    """Drop empty values: no entity means the HA default, no prompt the default text."""
-    data = dict(user_input)
-    if not data.get(CONF_AI_TASK_ENTITY):
-        data.pop(CONF_AI_TASK_ENTITY, None)
-    if not str(data.get(CONF_GLOBAL_PROMPT) or "").strip():
-        data.pop(CONF_GLOBAL_PROMPT, None)
-    return data
+def _validate_entry(
+    hass: HomeAssistant,
+    user_input: dict[str, Any],
+    *,
+    prev_mode: str,
+) -> tuple[dict[str, Any], dict[str, str]]:
+    """Validate and normalise main entry input."""
+    errors: dict[str, str] = {}
+    if not (user_input.get(CONF_AI_TASK_ENTITY) or default_ai_task_entity(hass)):
+        errors[CONF_AI_TASK_ENTITY] = "ai_task_required"
+    mode, prompt, prompt_err = _resolve_prompt(
+        user_input,
+        mode_key=CONF_GLOBAL_PROMPT_MODE,
+        text_key=CONF_GLOBAL_PROMPT,
+        prev_mode=prev_mode,
+        default_text=default_global_prompt(hass.config.language),
+    )
+    if prompt_err:
+        errors[CONF_GLOBAL_PROMPT] = prompt_err
+    cleaned: dict[str, Any] = {}
+    if entity := user_input.get(CONF_AI_TASK_ENTITY):
+        cleaned[CONF_AI_TASK_ENTITY] = entity
+    if mode == PROMPT_MODE_CUSTOM and prompt:
+        cleaned[CONF_GLOBAL_PROMPT] = prompt
+    return cleaned, errors
 
 
 class BriefingConfigFlow(ConfigFlow, domain=DOMAIN):
@@ -118,17 +183,23 @@ class BriefingConfigFlow(ConfigFlow, domain=DOMAIN):
         self, user_input: dict[str, Any] | None = None
     ) -> ConfigFlowResult:
         """Choose the AI Task entity and the global prompt."""
+        language = self.hass.config.language
         errors: dict[str, str] = {}
-        if user_input is not None and not (
-            errors := _entry_errors(self.hass, user_input)
-        ):
-            return self.async_create_entry(
-                title="AI Briefing", data={}, options=_clean_entry(user_input)
+        if user_input is not None:
+            cleaned, errors = _validate_entry(
+                self.hass, user_input, prev_mode=PROMPT_MODE_DEFAULT
             )
+            if not errors:
+                return self.async_create_entry(
+                    title="AI Briefing", data={}, options=cleaned
+                )
         return self.async_show_form(
             step_id="user",
-            data_schema=_entry_schema(user_input or {}, self.hass.config.language),  # type: ignore[arg-type, unused-ignore]
+            data_schema=_entry_schema(  # type: ignore[arg-type, unused-ignore]
+                user_input or {}, language, prev_mode=PROMPT_MODE_DEFAULT
+            ),
             errors=errors,
+            description_placeholders={"prompt_docs_url": prompt_docs_url(language)},
         )
 
 
@@ -139,18 +210,28 @@ class BriefingOptionsFlow(OptionsFlow):
         self, user_input: dict[str, Any] | None = None
     ) -> ConfigFlowResult:
         """Single step."""
+        language = self.hass.config.language
+        prev_mode = (
+            PROMPT_MODE_CUSTOM
+            if self.config_entry.options.get(CONF_GLOBAL_PROMPT)
+            else PROMPT_MODE_DEFAULT
+        )
         errors: dict[str, str] = {}
-        if user_input is not None and not (
-            errors := _entry_errors(self.hass, user_input)
-        ):
-            return self.async_create_entry(data=_clean_entry(user_input))
+        if user_input is not None:
+            cleaned, errors = _validate_entry(
+                self.hass, user_input, prev_mode=prev_mode
+            )
+            if not errors:
+                return self.async_create_entry(data=cleaned)
         return self.async_show_form(
             step_id="init",
             data_schema=_entry_schema(  # type: ignore[arg-type, unused-ignore]
                 user_input or dict(self.config_entry.options),
-                self.hass.config.language,
+                language,
+                prev_mode=prev_mode,
             ),
             errors=errors,
+            description_placeholders={"prompt_docs_url": prompt_docs_url(language)},
         )
 
 
@@ -333,22 +414,45 @@ class BriefingSubentryFlow(ConfigSubentryFlow):
     async def async_step_text(
         self, user_input: dict[str, Any] | None = None
     ) -> SubentryFlowResult:
-        """Extra prompt, length, time window and schedule."""
+        """Device prompt, length, time window and schedule."""
+        language = self.hass.config.language
+        prev_mode = self._prev_extra_prompt_mode()
+        errors: dict[str, str] = {}
         if user_input is not None:
-            self._data[CONF_EXTRA_PROMPT] = str(
-                user_input.get(CONF_EXTRA_PROMPT) or ""
-            ).strip()
-            self._data[CONF_MAX_CHARS] = int(user_input[CONF_MAX_CHARS])
-            self._data[CONF_WINDOW_HOURS] = int(user_input[CONF_WINDOW_HOURS])
-            self._data[CONF_INTERVAL] = str(user_input[CONF_INTERVAL])
-            self._data[CONF_START_TIME] = str(user_input[CONF_START_TIME])
-            return self._finish()
-        current = self._data
+            mode, extra_prompt, prompt_err = _resolve_prompt(
+                user_input,
+                mode_key=CONF_EXTRA_PROMPT_MODE,
+                text_key=CONF_EXTRA_PROMPT,
+                prev_mode=prev_mode,
+                default_text=default_extra_prompt(language),
+            )
+            if prompt_err:
+                errors[CONF_EXTRA_PROMPT] = prompt_err
+            else:
+                self._data[CONF_EXTRA_PROMPT_MODE] = mode
+                self._data[CONF_EXTRA_PROMPT] = extra_prompt
+                self._data[CONF_MAX_CHARS] = int(user_input[CONF_MAX_CHARS])
+                self._data[CONF_WINDOW_HOURS] = int(user_input[CONF_WINDOW_HOURS])
+                self._data[CONF_INTERVAL] = str(user_input[CONF_INTERVAL])
+                self._data[CONF_START_TIME] = str(user_input[CONF_START_TIME])
+                return self._finish()
+        current = user_input or self._data
+        mode_default = current.get(CONF_EXTRA_PROMPT_MODE) or prev_mode
         schema = vol.Schema(
             {
-                _opt(CONF_EXTRA_PROMPT, current.get(CONF_EXTRA_PROMPT)): (
-                    selector.TextSelector(selector.TextSelectorConfig(multiline=True))
+                vol.Required(CONF_EXTRA_PROMPT_MODE, default=mode_default): (
+                    selector.SelectSelector(
+                        selector.SelectSelectorConfig(
+                            options=EXTRA_PROMPT_MODES,
+                            translation_key=CONF_EXTRA_PROMPT_MODE,
+                            mode=selector.SelectSelectorMode.DROPDOWN,
+                        )
+                    )
                 ),
+                _opt(
+                    CONF_EXTRA_PROMPT,
+                    current.get(CONF_EXTRA_PROMPT) or default_extra_prompt(language),
+                ): selector.TextSelector(selector.TextSelectorConfig(multiline=True)),
                 vol.Required(
                     CONF_MAX_CHARS,
                     default=current.get(CONF_MAX_CHARS, DEFAULT_MAX_CHARS),
@@ -387,9 +491,25 @@ class BriefingSubentryFlow(ConfigSubentryFlow):
                 ): selector.TimeSelector(),
             }
         )
-        return self.async_show_form(step_id="text", data_schema=schema)  # type: ignore[arg-type, unused-ignore]
+        return self.async_show_form(
+            step_id="text",
+            data_schema=schema,  # type: ignore[arg-type, unused-ignore]
+            errors=errors,
+            description_placeholders={"prompt_docs_url": prompt_docs_url(language)},
+        )
 
     # ------------------------------------------------------------------ helpers
+    def _prev_extra_prompt_mode(self) -> str:
+        """Previously saved mode of the device prompt."""
+        if not self._reconfigure:
+            return PROMPT_MODE_DEFAULT
+        saved = self._data.get(CONF_EXTRA_PROMPT_MODE)
+        if saved in EXTRA_PROMPT_MODES:
+            return str(saved)
+        if str(self._data.get(CONF_EXTRA_PROMPT) or "").strip():
+            return PROMPT_MODE_CUSTOM
+        return PROMPT_MODE_DEFAULT
+
     def _calendars(self) -> list[str]:
         """All selected calendar entities, in order, without duplicates."""
         entity_ids = [

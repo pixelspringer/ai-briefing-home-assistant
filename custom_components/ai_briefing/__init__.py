@@ -22,6 +22,7 @@ import voluptuous as vol
 from .const import DOMAIN, SERVICE_GENERATE
 from .llm import BriefingLLMError
 from .manager import BriefingManager, BriefingState
+from .prompt import to_plain_text
 
 PLATFORMS: list[Platform] = [Platform.BUTTON, Platform.SENSOR]
 
@@ -73,6 +74,7 @@ def _result(state: BriefingState, error: str | None) -> dict[str, Any]:
     return {
         "name": state.name,
         "text": state.text,
+        "plain_text": to_plain_text(state.text) if state.text is not None else None,
         "generated_at": state.generated_at.isoformat() if state.generated_at else None,
         "truncated": state.truncated,
         "addressed": state.addressed,
@@ -111,6 +113,7 @@ async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
         response: dict[str, Any] = {"briefings": results}
         if len(results) == 1:
             response["text"] = results[0]["text"]
+            response["plain_text"] = results[0]["plain_text"]
         return response
 
     hass.services.async_register(

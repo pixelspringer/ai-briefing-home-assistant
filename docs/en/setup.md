@@ -5,7 +5,7 @@
 The gear icon of the integration opens the settings that apply to all briefings:
 
 - **AI Task entity** (optional): leave empty to use the default entity for data generation tasks from the AI suggestions settings of Home Assistant. If no entity is chosen and no default is set, the entry cannot be saved.
-- **Global prompt:** tone and all rules. Prefilled with a default text; clearing the field restores it. See [Prompt](prompt.md).
+- **Global prompt mode & Global prompt:** choose between the **integration default prompt** and a **custom prompt** (role, addressing, greeting, content and brevity). The text field is prefilled with the default text as a template. See [Prompt](prompt.md).
 
 ## Briefings
 
@@ -15,7 +15,7 @@ The gear icon of the integration opens the settings that apply to all briefings:
 2. **Addressing:** who is addressed directly, chosen from the persons. Only shown if persons are chosen. If nobody is selected, all persons are addressed.
 3. **Entities:** one field per person plus "Shared entities"
 4. **Calendar lookahead:** only shown if calendars are chosen; empty means the time window
-5. **Text and schedule:** extra prompt, maximum length, time window, interval, start time
+5. **Text and schedule:** device prompt, maximum length, time window, interval, start time
 
 ![Step 1: name and persons](assets/screenshots/flow-basics-light.png#only-light)
 ![Step 1: name and persons](assets/screenshots/flow-basics-dark.png#only-dark)
@@ -27,8 +27,9 @@ Options of step 5:
 
 | Option | Range | Default |
 | --- | --- | --- |
-| Extra prompt | free text, added to the global prompt for this briefing | empty |
-| Maximum length | 60 to 500 characters, in steps of 10 | 200 |
+| Device prompt mode | Integration default device prompt, Custom device prompt or No device prompt | Integration default device prompt |
+| Device prompt | formatting (Markdown heading, bold values, emojis) and optional extra rules for this briefing | prefilled with default text |
+| Maximum length | 60 to 500 characters, in steps of 10 | 300 |
 | Time window | 1 to 168 hours, for weather, to-do lists and calendars without their own lookahead | 12 h |
 | Interval | every 30 minutes, hourly, every 2, 4, 6 or 12 hours, daily | hourly |
 | Start time | first run of the day | 05:00 |

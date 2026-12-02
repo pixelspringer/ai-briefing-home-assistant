@@ -3,19 +3,22 @@
     "step": {
       "user": {
         "title": "AI Briefing",
-        "description": "Wähle die AI-Task-Entität, die alle Briefings schreibt, und den globalen Prompt, der für alle gilt. Personen, Entitäten und Zeitplan legst du danach pro Briefing über „Briefing hinzufügen“ fest.",
+        "description": "Wähle die AI-Task-Entität, die alle Briefings schreibt, und den globalen Prompt, der für alle gilt. Personen, Entitäten, Darstellung und Zeitplan legst du danach pro Briefing über „Briefing hinzufügen“ fest. Standard-Prompts zum Nachlesen und Kopieren: [Prompt-Dokumentation]({prompt_docs_url}).",
         "data": {
           "ai_task_entity": "AI-Task-Entität",
+          "global_prompt_mode": "Modus globaler Prompt",
           "global_prompt": "Globaler Prompt"
         },
         "data_description": {
           "ai_task_entity": "Zum Beispiel von OpenAI, Google Gemini, Anthropic oder Ollama. Leer lassen, um die Standard-Entität für Aufgaben zur Datengenerierung aus den KI-Vorschlägen von Home Assistant zu nutzen.",
-          "global_prompt": "Tonalität und alle Regeln (Anrede, Inhalt, Zeitangaben, Form). Feld leeren stellt den Standardtext wieder her. Behalte die Regel zu Uhrzeiten: Bei übersprungenen Läufen bleibt der alte Text stehen, relative Angaben wie „in einer Stunde“ würden dann falsch."
+          "global_prompt_mode": "Wähle den mitgelieferten Standard-Prompt der Integration oder nutze deinen eigenen Prompt im Feld darunter.",
+          "global_prompt": "Rolle, Anrede, Begrüßung und Inhaltsregeln für alle Briefings. Behalte die Regel zu festen Uhrzeiten: Bei übersprungenen Läufen bleibt der alte Text stehen, relative Angaben wie „in einer Stunde“ würden dann falsch."
         }
       }
     },
     "error": {
-      "ai_task_required": "Wähle eine AI-Task-Entität oder lege in den KI-Vorschlägen von Home Assistant eine Standard-Entität für Aufgaben zur Datengenerierung fest."
+      "ai_task_required": "Wähle eine AI-Task-Entität oder lege in den KI-Vorschlägen von Home Assistant eine Standard-Entität für Aufgaben zur Datengenerierung fest.",
+      "prompt_required": "Gib einen eigenen Prompt ein oder wähle den Standard-Prompt der Integration."
     },
     "abort": {
       "single_instance_allowed": "AI Briefing ist bereits eingerichtet. Weitere Briefings legst du auf der Integrationsseite an."
@@ -25,19 +28,22 @@
     "step": {
       "init": {
         "title": "AI Briefing",
-        "description": "AI-Task-Entität und globaler Prompt für alle Briefings.",
+        "description": "AI-Task-Entität und globaler Prompt für alle Briefings. Standard-Prompts zum Nachlesen und Kopieren: [Prompt-Dokumentation]({prompt_docs_url}).",
         "data": {
           "ai_task_entity": "AI-Task-Entität",
+          "global_prompt_mode": "Modus globaler Prompt",
           "global_prompt": "Globaler Prompt"
         },
         "data_description": {
           "ai_task_entity": "Zum Beispiel von OpenAI, Google Gemini, Anthropic oder Ollama. Leer lassen, um die Standard-Entität für Aufgaben zur Datengenerierung aus den KI-Vorschlägen von Home Assistant zu nutzen.",
-          "global_prompt": "Tonalität und alle Regeln (Anrede, Inhalt, Zeitangaben, Form). Feld leeren stellt den Standardtext wieder her. Behalte die Regel zu Uhrzeiten: Bei übersprungenen Läufen bleibt der alte Text stehen, relative Angaben wie „in einer Stunde“ würden dann falsch."
+          "global_prompt_mode": "Wähle den mitgelieferten Standard-Prompt der Integration oder nutze deinen eigenen Prompt im Feld darunter.",
+          "global_prompt": "Rolle, Anrede, Begrüßung und Inhaltsregeln für alle Briefings. Behalte die Regel zu festen Uhrzeiten: Bei übersprungenen Läufen bleibt der alte Text stehen, relative Angaben wie „in einer Stunde“ würden dann falsch."
         }
       }
     },
     "error": {
-      "ai_task_required": "Wähle eine AI-Task-Entität oder lege in den KI-Vorschlägen von Home Assistant eine Standard-Entität für Aufgaben zur Datengenerierung fest."
+      "ai_task_required": "Wähle eine AI-Task-Entität oder lege in den KI-Vorschlägen von Home Assistant eine Standard-Entität für Aufgaben zur Datengenerierung fest.",
+      "prompt_required": "Gib einen eigenen Prompt ein oder wähle den Standard-Prompt der Integration."
     }
   },
   "config_subentries": {
@@ -82,17 +88,19 @@
         },
         "text": {
           "title": "Briefing: Text und Zeitplan",
-          "description": "Der Zusatz-Prompt ergänzt den globalen Prompt nur für dieses Briefing.",
+          "description": "Der Geräte-Prompt steuert die Darstellung (z. B. Markdown-Überschrift, Fettdruck und Emojis) sowie optionale Zusatzregeln für dieses Briefing. Standard-Prompts zum Nachlesen und Kopieren: [Prompt-Dokumentation]({prompt_docs_url}).",
           "data": {
-            "extra_prompt": "Zusatz-Prompt",
+            "extra_prompt_mode": "Modus Geräte-Prompt",
+            "extra_prompt": "Geräte-Prompt",
             "max_chars": "Maximale Länge (Zeichen)",
             "window_hours": "Zeitfenster",
             "interval": "Intervall",
             "start_time": "Startzeit"
           },
           "data_description": {
-            "extra_prompt": "Optional, z. B. „Am Wochenende keine Arbeitstermine“.",
-            "max_chars": "Bis 500. Der Sensor-State zeigt als schnelle Info die ersten 250 Zeichen, den vollständigen Text enthält das Attribut markdown, das die Dashboard-Karten nutzen.",
+            "extra_prompt_mode": "Nutze die mitgelieferte Standard-Darstellung der Integration, deinen eigenen Geräte-Prompt darunter oder keinen Geräte-Prompt.",
+            "extra_prompt": "Darstellung und Zusatzregeln nur für dieses Briefing, z. B. „Am Wochenende keine Arbeitstermine“.",
+            "max_chars": "Bis 500. Der Sensor-State zeigt als schnelle Info die ersten 250 Zeichen, den vollständigen Text enthält das Attribut markdown (und ohne Formatierung plain_text).",
             "window_hours": "Stunden ab jetzt für Wetter, To-do-Listen und Kalender ohne eigenen Vorlauf.",
             "interval": "Wie oft das Briefing aktualisiert wird. Haben sich weder Daten noch Tageszeit geändert, wird die KI nicht aufgerufen.",
             "start_time": "Erster Lauf des Tages, weitere folgen im Intervall-Abstand."
@@ -101,7 +109,8 @@
       },
       "error": {
         "name_required": "Bitte einen Namen eingeben.",
-        "name_exists": "Ein Briefing mit diesem Namen gibt es schon."
+        "name_exists": "Ein Briefing mit diesem Namen gibt es schon.",
+        "prompt_required": "Gib einen eigenen Geräte-Prompt ein, wähle „Standard-Geräte-Prompt der Integration“ oder „Kein Geräte-Prompt“."
       },
       "abort": {
         "reconfigure_successful": "Das Briefing wurde aktualisiert."
@@ -109,6 +118,19 @@
     }
   },
   "selector": {
+    "global_prompt_mode": {
+      "options": {
+        "default": "Standard-Globaler-Prompt der Integration",
+        "custom": "Eigener Globaler Prompt"
+      }
+    },
+    "extra_prompt_mode": {
+      "options": {
+        "default": "Standard-Geräte-Prompt der Integration",
+        "custom": "Eigener Geräte-Prompt",
+        "none": "Kein Geräte-Prompt"
+      }
+    },
     "interval": {
       "options": {
         "30": "Alle 30 Minuten",
@@ -126,6 +148,7 @@
       "briefing": {
         "state_attributes": {
           "markdown": { "name": "Markdown" },
+          "plain_text": { "name": "Klartext" },
           "generated_at": { "name": "Erzeugt am" },
           "char_count": { "name": "Zeichen" },
           "truncated": { "name": "Gekürzt" },

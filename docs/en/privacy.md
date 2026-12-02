@@ -4,7 +4,7 @@
 
 AI Briefing itself does not contact any external service. For each generated briefing it passes one prompt to the [AI Task](https://www.home-assistant.io/integrations/ai_task/) entity you chose, and that entity's integration sends it to its provider. The prompt consists of:
 
-- the global prompt and the extra prompt of the briefing,
+- the global prompt and the device prompt of the briefing,
 - the [data block](prompt.md#data-block): date, time and part of the day, the maximum length, and the display names of the persons of the briefing,
 - for each selected entity:
     - **calendars:** the display name of the calendar and up to 8 appointments with time, title and location (descriptions are not sent),
@@ -31,7 +31,7 @@ Recommendations:
 
 - appointment titles and locations, to-do items and the notes on shared appointments,
 - the lists of addressed and other persons,
-- the global and extra prompt, the data block, the prompt and the raw, shortened and final text.
+- the global and device prompt, the data block, the prompt and the raw, shortened and final text (`markdown` and `plain_text`).
 
 Still visible are the configuration (entity IDs such as `person.linda` or `calendar.linda_work`, names of the briefings), display names of persons and entities in the raw data, states and attributes of other entities, results, timings, errors and the AI Task entity. Review the file before attaching it to a public issue.
 
@@ -54,6 +54,6 @@ The **debug log** and the attributes of the **prompt sensor** contain the full, 
 - The **Generate** button, the action `ai_briefing.generate` and automations that use it always call the AI.
 - Every value in the data block counts as a change. Numbers are rounded to one decimal place and the current temperature to whole degrees, but an entity whose state changes all the time (e.g. power consumption) causes a call on almost every run. Prefer slowly changing entities or a longer interval.
 
-**Size of a call:** the default global prompt has about 1,000 characters, a data block typically a few hundred to about 2,000 characters. The state of the prompt sensor shows the actual character count; as a rule of thumb one token is about 4 characters of English text. The answer is limited by the maximum length, about 50 to 70 tokens for 200 characters. What this costs depends on the model; a local model has no API costs.
+**Size of a call:** the default global prompt and default device prompt together have nearly 2,000 characters, a data block typically a few hundred to about 2,000 characters. The state of the prompt sensor shows the actual character count; as a rule of thumb one token is about 4 characters of English text. The answer is limited by the maximum length, about 75 to 100 tokens for 300 characters. What this costs depends on the model; a local model has no API costs.
 
 **`token_usage`:** the attribute shows the token counts of the first call, if the AI Task integration includes them in its response. Many integrations do not, then it is empty. The usage page of your provider shows the exact numbers.

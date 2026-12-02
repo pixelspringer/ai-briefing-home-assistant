@@ -186,6 +186,9 @@ async def test_generate_via_action(
     backends.todo_items = {
         "todo.einkauf": [{"summary": "Milch", "status": "needs_action"}]
     }
+    backends.answers = [
+        "# Guten Morgen, Joachim ☀️\n\nHeute ist es **bewölkt bei 12 °C** ☁️, ein ruhiger Tag."
+    ]
     await _setup(hass, mock_entry)
 
     response = await hass.services.async_call(
@@ -195,13 +198,18 @@ async def test_generate_via_action(
         blocking=True,
         return_response=True,
     )
-    assert response["text"] == "Guten Morgen Linda und Joachim! Ein ruhiger Tag."
+    assert response["text"] == (
+        "# Guten Morgen, Joachim ☀️\n\nHeute ist es **bewölkt bei 12 °C** ☁️, ein ruhiger Tag."
+    )
+    assert response["plain_text"] == (
+        "Guten Morgen, Joachim. Heute ist es bewölkt bei 12 °C, ein ruhiger Tag."
+    )
     assert [b["name"] for b in response["briefings"]] == ["Joachim"]
 
     prompt = backends.prompts[-1]
-    assert prompt.startswith("Du bist ein freundlicher Assistent")
+    assert prompt.startswith("# Rolle\nDu bist ein freundlicher Assistent")
     assert (
-        "Sei knapp.\n\nDaten:\nJetzt: Montag, 26.10.2026, 07:00 Uhr (Morgen)" in prompt
+        "Sei knapp.\n\nDaten:\nJetzt: Montag, 26.10.2026, 07:00 Uhr (morgens)" in prompt
     )
     assert "Angesprochen: Joachim\nWeitere Personen: Linda" in prompt
     assert (
@@ -223,8 +231,9 @@ async def test_generate_via_action(
     assert "- Einkaufsliste: 1 offener Eintrag\n  - Milch" in prompt
 
     state = hass.states.get(JOACHIM)
-    assert state.state == "Guten Morgen Linda und Joachim! Ein ruhiger Tag."
+    assert state.state == response["text"]
     assert state.attributes["markdown"] == state.state
+    assert state.attributes["plain_text"] == response["plain_text"]
     assert state.attributes["addressed"] == ["Joachim"]
     assert hass.states.get(BEDROOM).state == "unknown"
 
@@ -303,7 +312,7 @@ async def test_schedule_skips_unchanged_data(
     assert hass.states.get(JOACHIM).state == "unknown"
     await _run_schedule(hass, freezer, _local(11))
     assert len(backends.prompts) == 4
-    assert all("(Mittag)" in p for p in backends.prompts[2:])
+    assert all("(mittags)" in p for p in backends.prompts[2:])
     assert hass.states.get(JOACHIM).state.startswith("Guten Morgen")
 
 
@@ -909,7 +918,11 @@ async def test_english_briefing_with_all_entity_types(
         return_response=True,
     )
     assert response["text"] == "Good morning Linda! Rain until noon."
-    assert backends.prompts[-1].startswith("You are a friendly smart home assistant")
+    assert response["plain_text"] == "Good morning Linda! Rain until noon."
+    assert backends.prompts[-1].startswith(
+        "# Role\nYou are a friendly smart home assistant"
+    )
+    assert "# Formatting\nReply in Markdown." in backends.prompts[-1]
     state = hass.states.get("sensor.ai_briefing_hall")
     assert state.attributes["token_usage"] == {"total_tokens": 42}
     prompt = hass.states.get("sensor.ai_briefing_hall_prompt")

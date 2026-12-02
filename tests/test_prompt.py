@@ -8,6 +8,7 @@ from custom_components.ai_briefing.prompt import (
     data_hash,
     enforce_length,
     render_data_block,
+    to_plain_text,
     translate_condition,
 )
 
@@ -86,7 +87,7 @@ def test_render_data_block_german() -> None:
     text = render_data_block(PAYLOAD, "de")
     lines = text.splitlines()
     assert lines[:4] == [
-        "Jetzt: Montag, 26.10.2026, 07:00 Uhr (Morgen)",
+        "Jetzt: Montag, 26.10.2026, 07:00 Uhr (morgens)",
         "Angesprochen: Joachim",
         "Weitere Personen: Linda",
         "Maximale Länge: 200 Zeichen",
@@ -169,6 +170,24 @@ def test_clean_output() -> None:
     )
     assert clean_output("Briefing: Hallo") == "Hallo"
     assert clean_output(None) == ""
+
+
+def test_to_plain_text() -> None:
+    markdown = (
+        "# Hey Alexandra und Marc 🙌\n\n"
+        "Heute steht um **17:30 Uhr** der Termin an. "
+        "Draußen ist es **bewölkt bei 6 °C** ☁️, später Regen."
+    )
+    assert to_plain_text(markdown) == (
+        "Hey Alexandra und Marc. Heute steht um 17:30 Uhr der Termin an. "
+        "Draußen ist es bewölkt bei 6 °C, später Regen."
+    )
+    assert (
+        to_plain_text("# Guten Morgen! ☀️\n\n- [Termin](https://x) um `9 Uhr` *jetzt*")
+        == "Guten Morgen! Termin um 9 Uhr jetzt"
+    )
+    assert to_plain_text("# ☀️\n\nNur Text.") == "Nur Text."
+    assert to_plain_text(None) == ""
 
 
 def test_enforce_length() -> None:
