@@ -4,6 +4,8 @@ from __future__ import annotations
 
 import asyncio
 from datetime import datetime
+import json
+from pathlib import Path
 from unittest.mock import patch
 
 from freezegun.api import FrozenDateTimeFactory
@@ -42,6 +44,7 @@ from .conftest import FakeBackends, briefing_data, set_default_ai_task, subentry
 
 BEDROOM = "sensor.ai_briefing_schlafzimmer"
 JOACHIM = "sensor.ai_briefing_joachim"
+MANIFEST = Path(__file__).parents[1] / "custom_components/ai_briefing/manifest.json"
 
 
 def _local(hour: int, minute: int = 0, day: int = 26) -> datetime:
@@ -119,8 +122,9 @@ async def test_entities_per_briefing(
         "AI Briefing Joachim",
         "AI Briefing Schlafzimmer",
     ]
+    manifest = json.loads(MANIFEST.read_text(encoding="utf-8"))
     assert {(d.manufacturer, d.model, d.sw_version) for d in devices} == {
-        ("Pixelspringer", "AI Briefing", "1.0.0")
+        ("Pixelspringer", "AI Briefing", manifest["version"])
     }
 
 
