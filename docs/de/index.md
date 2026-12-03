@@ -1,6 +1,11 @@
 # AI Briefing für Home Assistant
 
-AI Briefing schreibt kurze Briefings für deine Displays, Lautsprecher und Handys, standardmäßig mit höchstens 300 Zeichen. Jedes Briefing ist ein eigenes Gerät mit eigenen Personen, Entitäten, eigener Anrede, eigenem Geräte-Prompt und eigenem Zeitplan. Der Text landet mit Überschrift und Formatierung im Attribut `markdown` (für Dashboard-Karten) sowie bereinigt im Attribut `plain_text` (für TTS und Benachrichtigungen).
+**Persönliche, KI-geschriebene Kurz-Briefings für deinen Alltag mit Home Assistant.**
+
+AI Briefing fasst frei wählbare Home-Assistant-Entitäten (wie Termine, Wetter, offene To-dos, Tür- und Fensterstatus, Schließstatus usw.) in wenigen freundlichen Sätzen zusammen – standardmäßig bis 300 Zeichen.
+
+- **Immer für konkrete Personen gedacht:** Jedes Briefing richtet sich an **eine oder mehrere Personen** in deinem Haushalt – zum Beispiel an dich allein oder gemeinsam an die Familie. Darum wählst du beim Einrichten eines Briefings zuerst die Personen aus, legst die Anrede fest und ordnest ihnen (oder allen gemeinsam) die gewünschten Entitäten zu.
+- **Unabhängig vom Ausgabegerät:** Wo und wie das Briefing ausgegeben wird, ist völlig offen: als Karte auf einem Dashboard (egal ob auf dem **Handy**, Tablet oder einem **Wanddisplay** an der Wand) oder ganz ohne Dashboard per Sprachausgabe über einen **Lautsprecher** bzw. als **Push-Benachrichtigung**. Jedes Briefing liefert den Text sowohl formatiert (`markdown`) als auch bereinigt zum Vorlesen (`plain_text`).
 
 > ### Guten Morgen, Linda und Joachim ☀️
 > Linda hat heute **2 Termine** ab **9 Uhr**, Joachim ist um **10 Uhr** beim Zahnarzt und am Samstag wird Oma **80**. Draußen ist es **sonnig bei 8 °C** ☀️, später bis **14 °C**.
@@ -10,9 +15,9 @@ AI Briefing schreibt kurze Briefings für deine Displays, Lautsprecher und Handy
 
 ## Funktionen
 
-- **Ein Gerät pro Display oder Zielgruppe:** z. B. „Schlafzimmer“ für Joachim und Linda, „Linda“ für ihr Büro.
-- **Anrede:** Pro Briefing wählst du, welche Personen vorkommen und wer davon direkt angesprochen wird. Alle anderen werden in der dritten Person erwähnt.
-- **Beliebige Entitäten je Person oder gemeinsam:** Kalender liefern Termine, Wetter die Vorhersage, To-do-Listen offene Aufgaben. Jede andere Entität liefert Zustand, Einheit und ein paar kurze Attribute.
+- **Ein Briefing pro Person oder Personengruppe:** Jedes Briefing wird in Home Assistant als eigenes Gerät eingerichtet – z. B. eines für Linda allein und eines gemeinsam für Linda und Joachim, jeweils mit eigenen Entitäten, eigener Anrede, eigenem Geräte-Prompt und eigenem Zeitplan.
+- **Anrede:** Pro Briefing wählst du aus den beteiligten Personen aus, wer direkt angesprochen wird. Alle anderen werden in der dritten Person erwähnt.
+- **Frei wählbare Entitäten je Person oder gemeinsam:** Jede Entität liefert Zustand, Einheit und ein paar kurze Attribute; Kalender, Wetter und To-do-Listen steuern zusätzlich automatisch Termine, Vorhersagen und offene Aufgaben bei.
 - **Kalender-Vorlauf:** Jeder Kalender kann weiter vorausschauen als das Zeitfenster, z. B. 7 Tage für einen Geburtstagskalender.
 - **Zeitplan:** Intervall von 30 Minuten bis täglich. Haben sich seit dem letzten Lauf weder Daten noch Tageszeit geändert, wird die KI nicht aufgerufen.
 - **Vollständig anpassbare Prompts:** Der Code liefert nur Fakten. Rolle, Anrede und Inhalt stehen im globalen Prompt, die Darstellung (Markdown-Überschrift, Fettdruck, Emojis) im Geräte-Prompt.

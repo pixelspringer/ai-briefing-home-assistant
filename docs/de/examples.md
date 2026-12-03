@@ -4,10 +4,12 @@ Alle Beispiele stammen aus dem Ordner [`examples/`](https://github.com/pixelspri
 
 ## Anwendungsfälle
 
+Dasselbe Briefing lässt sich beliebig ausgeben – als Karte auf einem Dashboard, ganz ohne Dashboard über einen Lautsprecher oder als Benachrichtigung:
+
 | Anwendungsfall | Umsetzung |
 | --- | --- |
-| **Wanddisplay oder Tablet** im Flur oder in der Küche | Eine Markdown-Karte mit dem Attribut `markdown`, siehe [Dashboard](#dashboard). Ein Intervall von 30 oder 60 Minuten hält es aktuell; unveränderte Daten rufen die KI nicht auf. |
-| **TTS nach dem Wecker** | Eine Automation ruft `ai_briefing.generate` auf und gibt `briefing.plain_text` an `tts.speak` weiter, siehe [Vorlesen](#vorlesen). |
+| **Dashboard** auf Handy, Tablet oder Wanddisplay | Eine Markdown-Karte mit dem Attribut `markdown`, siehe [Dashboard](#dashboard). Ein Intervall von 30 oder 60 Minuten hält es aktuell; unveränderte Daten rufen die KI nicht auf. |
+| **Sprachausgabe (TTS)** über einen Lautsprecher | Eine Automation ruft `ai_briefing.generate` auf (oder liest `plain_text` direkt aus) und übergibt den Text an `tts.speak`, z. B. morgens oder nach dem Wecker – siehe [Vorlesen](#vorlesen). |
 | **Push-Nachricht** aufs Handy | Eine Automation schickt `plain_text` über die Companion-App, siehe [Push-Nachricht](#push-nachricht). |
 
 ## Dashboard

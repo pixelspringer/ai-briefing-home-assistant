@@ -1,7 +1,7 @@
 # German documentation, built after mkdocs.yml into site/de.
 INHERIT: mkdocs.yml
 site_url: https://pixelspringer.github.io/ai-briefing-home-assistant/de/
-site_description: Kurze KI-Briefings für deine Home-Assistant-Displays
+site_description: Persönliche, KI-geschriebene Kurz-Briefings aus deinen Home-Assistant-Entitäten
 edit_uri: edit/main/docs/de/
 docs_dir: docs/de
 site_dir: site/de

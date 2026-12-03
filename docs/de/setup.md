@@ -9,11 +9,13 @@ Das Zahnrad der Integration öffnet die Einstellungen, die für alle Briefings g
 
 ## Briefings
 
+Jedes Briefing richtet sich an eine oder mehrere Personen – unabhängig davon, ob der Text später auf einem Dashboard (auf dem Handy, Tablet oder Wanddisplay), als Push-Nachricht oder ganz ohne Dashboard über einen Lautsprecher ausgegeben wird.
+
 **Briefing hinzufügen** legt ein Briefing an, das Zahnrad eines Briefings (*Briefing bearbeiten*) bearbeitet es. Beides führt durch dieselben Schritte:
 
-1. **Grunddaten:** Name und Personen. Der Name muss eindeutig sein; er wird Teil des Gerätenamens („AI Briefing Schlafzimmer“) und der Entitäts-IDs.
+1. **Grunddaten:** Name und die Personen, für die das Briefing gedacht ist. Der Name muss eindeutig sein; er wird Teil des Gerätenamens (z. B. „AI Briefing Schlafzimmer“) und der Entitäts-IDs.
 2. **Anrede:** wer direkt angesprochen wird, ausgewählt aus den Personen. Erscheint nur, wenn Personen gewählt sind. Ist niemand ausgewählt, werden alle Personen angesprochen.
-3. **Entitäten:** ein Feld pro Person plus „Gemeinsame Entitäten“
+3. **Entitäten:** frei wählbare Home-Assistant-Entitäten (z. B. Kalender, Wetter, To-do-Listen, Tür-/Fenster- oder Schließstatus) – ein Feld pro Person plus „Gemeinsame Entitäten“
 4. **Kalender-Vorlauf:** erscheint nur, wenn Kalender gewählt sind; leer bedeutet Zeitfenster
 5. **Text und Zeitplan:** Geräte-Prompt, maximale Länge, Zeitfenster, Intervall, Startzeit
 

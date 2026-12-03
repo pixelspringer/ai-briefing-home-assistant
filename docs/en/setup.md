@@ -9,11 +9,13 @@ The gear icon of the integration opens the settings that apply to all briefings:
 
 ## Briefings
 
+Every briefing is aimed at one or more people—regardless of whether the text is later shown on a dashboard (on a phone, tablet or wall display), sent as a push notification, or played through a speaker without any dashboard at all.
+
 **Add briefing** creates a briefing, the gear icon of a briefing (*Edit briefing*) edits it. Both run through the same steps:
 
-1. **Basics:** name and persons. The name has to be unique; it becomes part of the device name ("AI Briefing Bedroom") and the entity IDs.
+1. **Basics:** name and the people the briefing is for. The name has to be unique; it becomes part of the device name (e.g. "AI Briefing Bedroom") and the entity IDs.
 2. **Addressing:** who is addressed directly, chosen from the persons. Only shown if persons are chosen. If nobody is selected, all persons are addressed.
-3. **Entities:** one field per person plus "Shared entities"
+3. **Entities:** freely selectable Home Assistant entities (such as calendars, weather, to-do lists, door/window or lock states)—one field per person plus "Shared entities"
 4. **Calendar lookahead:** only shown if calendars are chosen; empty means the time window
 5. **Text and schedule:** device prompt, maximum length, time window, interval, start time
 

@@ -7,7 +7,12 @@
 ![Home Assistant](https://img.shields.io/badge/Home%20Assistant-2026.3%2B-41BDF5)
 [![License](https://img.shields.io/github/license/pixelspringer/ai-briefing-home-assistant)](https://github.com/pixelspringer/ai-briefing-home-assistant/blob/main/LICENSE)
 
-Short, AI-written briefings for your wall displays, speakers and phones. AI Briefing collects appointments, weather, to-dos and any other entity for the people you choose, and an AI Task entity of your choice turns them into a friendly Markdown greeting and a few concise sentences (by default up to 300 characters).
+**Personal, AI-written short briefings for Home Assistant.**
+
+AI Briefing summarizes any Home Assistant entities you choose (such as appointments, weather, open to-dos, door and window states, lock status, etc.) into a friendly greeting and a few concise sentences—by default up to 300 characters—using an AI Task entity of your choice.
+
+- **Built around people, not screens:** Every briefing is aimed at **one or more people** in your household—for example just for Linda, or for Linda and Joachim together. That is why setting up a briefing starts with choosing the people involved, deciding who is addressed directly, and assigning the relevant entities to each person (or as shared entities).
+- **Independent of the output device:** It does not matter where or how the briefing is presented—on a Home Assistant dashboard (viewed on a **phone**, tablet or **wall display**), as a **push notification**, or without any dashboard at all via TTS over a **speaker**. Every briefing exposes both formatted `markdown` and clean `plain_text`.
 
 > ### Good morning, Linda and Joachim ☀️
 > Linda has **2 appointments** starting at **9 am**, Joachim is at the dentist at **10 am**, and Grandma turns **80** on Saturday. Outside it is **sunny at 8 °C** ☀️, up to **14 °C**.
@@ -18,9 +23,9 @@ Short, AI-written briefings for your wall displays, speakers and phones. AI Brie
 
 ## Features
 
-- **One device per display or audience**, e.g. "Bedroom" for Joachim and Linda, "Linda" for her office.
-- **Addressing:** choose who is addressed directly; everyone else is mentioned in the third person.
-- **Any entities per person or shared:** calendars, weather, to-do lists and the state of any other entity.
+- **One briefing per person or group of people**, set up as its own Home Assistant device—e.g. one for Joachim and Linda together and another just for Linda, each with its own entities, addressing, prompt and schedule.
+- **Addressing:** choose who is addressed directly; everyone else in the briefing is mentioned in the third person.
+- **Freely selectable entities per person or shared:** any entity contributes its state, unit and key attributes, while calendars, weather and to-do lists automatically include upcoming appointments, forecasts and open tasks.
 - **Calendar lookahead** per calendar, e.g. 7 days for birthdays.
 - **Schedule** from every 30 minutes to daily. If nothing changed since the last run, the AI is not called.
 - **Fully editable global and device prompts:** the integration only supplies facts; tone and content live in the global prompt, formatting (Markdown heading, bold values and emojis) lives in the device prompt.
@@ -87,7 +92,7 @@ One AI Briefing entry per Home Assistant (with any number of briefings), data bl
 | [Setup](https://pixelspringer.github.io/ai-briefing-home-assistant/setup/) | main entry, the five briefing steps, schedule |
 | [Prompt](https://pixelspringer.github.io/ai-briefing-home-assistant/prompt/) | global and device prompt, default prompts, data block |
 | [Entities and actions](https://pixelspringer.github.io/ai-briefing-home-assistant/entities/) | entity IDs, attributes, `ai_briefing.generate` |
-| [Examples and use cases](https://pixelspringer.github.io/ai-briefing-home-assistant/examples/) | wall display, TTS after the alarm, push notification |
+| [Examples and use cases](https://pixelspringer.github.io/ai-briefing-home-assistant/examples/) | dashboard (phone, tablet, wall display), TTS on speakers, push notifications |
 | [Privacy and costs](https://pixelspringer.github.io/ai-briefing-home-assistant/privacy/) | data flow, local models, tokens |
 | [Troubleshooting](https://pixelspringer.github.io/ai-briefing-home-assistant/troubleshooting/) | repairs, debug log, diagnostics, common errors |
 | [Limitations and languages](https://pixelspringer.github.io/ai-briefing-home-assistant/limitations/) | known limitations, supported languages |

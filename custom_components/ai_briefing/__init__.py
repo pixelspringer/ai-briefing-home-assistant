@@ -1,4 +1,4 @@
-"""The AI Briefing integration: short AI generated briefings per display."""
+"""The AI Briefing integration: personal AI-written short briefings."""
 
 from __future__ import annotations
 

@@ -4,10 +4,12 @@ All examples come from the [`examples/`](https://github.com/pixelspringer/ai-bri
 
 ## Use cases
 
+The same briefing can be used anywhere—as a card on a dashboard, without any dashboard at all over a speaker, or as a notification:
+
 | Use case | How |
 | --- | --- |
-| **Wall display or tablet** in the hallway or kitchen | A Markdown card with the `markdown` attribute, see [Dashboard](#dashboard). An interval of 30 or 60 minutes keeps it current; unchanged data does not call the AI. |
-| **TTS after the alarm** | An automation calls `ai_briefing.generate` and passes `briefing.plain_text` to `tts.speak`, see [Read aloud](#read-aloud). |
+| **Dashboard** on a phone, tablet or wall display | A Markdown card with the `markdown` attribute, see [Dashboard](#dashboard). An interval of 30 or 60 minutes keeps it current; unchanged data does not call the AI. |
+| **Voice output (TTS)** on a speaker | An automation calls `ai_briefing.generate` (or reads `plain_text` directly) and passes the text to `tts.speak`, e.g. in the morning or after an alarm—see [Read aloud](#read-aloud). |
 | **Push notification** to a phone | An automation sends `plain_text` with the Companion app, see [Push notification](#push-notification). |
 
 ## Dashboard

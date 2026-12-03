@@ -56,13 +56,13 @@
       "step": {
         "basics": {
           "title": "Briefing: Grunddaten",
-          "description": "Ein Briefing pro Display oder Zielgruppe, z. B. „Schlafzimmer“ für zwei Personen oder „Linda“ für eine.",
+          "description": "Jedes Briefing richtet sich an eine oder mehrere Personen (z. B. für Linda allein oder für zwei Personen gemeinsam) – unabhängig davon, ob es später auf einem Dashboard, über einen Lautsprecher oder als Push-Nachricht ausgegeben wird.",
           "data": {
             "name": "Name",
             "persons": "Personen"
           },
           "data_description": {
-            "persons": "Die Personen, um die es im Briefing geht. Ihre Entitäten ordnest du in Schritt 3 zu."
+            "persons": "Die Person oder Personen, für die dieses Briefing gedacht ist. Ihre Entitäten ordnest du in Schritt 3 zu."
           }
         },
         "addressing": {
@@ -74,7 +74,7 @@
         },
         "entities": {
           "title": "Briefing: Entitäten",
-          "description": "Wähle beliebige Entitäten je Person und gemeinsam. Kalender, Wetter und To-do-Listen werden für das Zeitfenster gelesen, alle anderen Entitäten liefern ihren aktuellen Zustand. Klare Anzeigenamen helfen der KI.",
+          "description": "Ordne frei wählbare Home-Assistant-Entitäten je Person und gemeinsam zu (z. B. Termine, Wetter, offene To-dos, Tür- und Fensterstatus oder Schließstatus). Kalender, Wetter und To-do-Listen werden für das Zeitfenster gelesen, alle anderen Entitäten liefern ihren aktuellen Zustand. Klare Anzeigenamen helfen der KI.",
           "data": {
             "shared_entities": "Gemeinsame Entitäten"
           },
