@@ -1,7 +1,7 @@
 # Documentation site, built by .github/workflows/docs.yaml (English).
 # mkdocs.de.yml builds the German pages into site/de.
 site_name: AI Briefing for Home Assistant
-site_url: https://pixelspringer.github.io/ai-briefing-home-assistant/
+site_url: https://pixelspringer.com/ai-briefing-home-assistant/
 site_description: Personal, AI-written short briefings from your Home Assistant entities
 repo_url: https://github.com/pixelspringer/ai-briefing-home-assistant
 repo_name: pixelspringer/ai-briefing-home-assistant

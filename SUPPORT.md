@@ -2,7 +2,7 @@
 
 ## Documentation first
 
-Most questions are answered in the [documentation](https://pixelspringer.github.io/ai-briefing-home-assistant/) ([Deutsch](https://pixelspringer.github.io/ai-briefing-home-assistant/de/)): installation, setup, prompt, entities, actions and examples. Start with [Troubleshooting](https://pixelspringer.github.io/ai-briefing-home-assistant/troubleshooting/) if something does not work, and check the [known limitations](https://pixelspringer.github.io/ai-briefing-home-assistant/limitations/) before requesting a feature.
+Most questions are answered in the [documentation](https://pixelspringer.com/ai-briefing-home-assistant/) ([Deutsch](https://pixelspringer.com/ai-briefing-home-assistant/de/)): installation, setup, prompt, entities, actions and examples. Start with [Troubleshooting](https://pixelspringer.com/ai-briefing-home-assistant/troubleshooting/) if something does not work, and check the [known limitations](https://pixelspringer.com/ai-briefing-home-assistant/limitations/) before requesting a feature.
 
 ## Where to ask
 

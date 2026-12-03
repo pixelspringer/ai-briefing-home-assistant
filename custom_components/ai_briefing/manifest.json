@@ -6,7 +6,7 @@
   "codeowners": ["@marc-teuber"],
   "config_flow": true,
   "dependencies": [],
-  "documentation": "https://github.com/pixelspringer/ai-briefing-home-assistant",
+  "documentation": "https://pixelspringer.com/ai-briefing-home-assistant/",
   "integration_type": "service",
   "iot_class": "calculated",
   "issue_tracker": "https://github.com/pixelspringer/ai-briefing-home-assistant/issues",

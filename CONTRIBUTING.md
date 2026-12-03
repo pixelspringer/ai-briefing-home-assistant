@@ -70,7 +70,7 @@ The default prompt and the data block are part of the code (`prompt.py`) and cur
 
 ## Documentation
 
-The documentation in `docs/en` and `docs/de` is published to [GitHub Pages](https://pixelspringer.github.io/ai-briefing-home-assistant/). Please update both languages when behavior or options change, and add new pages to the `nav` of both `mkdocs.yml` and `mkdocs.de.yml`. Screenshots are generated automatically by the `Docs` workflow; do not commit them.
+The documentation in `docs/en` and `docs/de` is published to [GitHub Pages](https://pixelspringer.com/ai-briefing-home-assistant/). Please update both languages when behavior or options change, and add new pages to the `nav` of both `mkdocs.yml` and `mkdocs.de.yml`. Screenshots are generated automatically by the `Docs` workflow; do not commit them.
 
 ### Screenshots and documentation build
 

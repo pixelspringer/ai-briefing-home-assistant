@@ -17,9 +17,9 @@ AI Briefing summarizes any Home Assistant entities you choose (such as appointme
 > ### Good morning, Linda and Joachim ☀️
 > Linda has **2 appointments** starting at **9 am**, Joachim is at the dentist at **10 am**, and Grandma turns **80** on Saturday. Outside it is **sunny at 8 °C** ☀️, up to **14 °C**.
 
-<img alt="Briefing in a Markdown card" src="https://pixelspringer.github.io/ai-briefing-home-assistant/assets/screenshots/example-1-light.png" width="480">
+<img alt="Briefing in a Markdown card" src="https://pixelspringer.com/ai-briefing-home-assistant/assets/screenshots/example-1-light.png" width="480">
 
-**Documentation:** [English](https://pixelspringer.github.io/ai-briefing-home-assistant/) · [Deutsch](https://pixelspringer.github.io/ai-briefing-home-assistant/de/)
+**Documentation:** [English](https://pixelspringer.com/ai-briefing-home-assistant/) · [Deutsch](https://pixelspringer.com/ai-briefing-home-assistant/de/)
 
 ## Features
 
@@ -73,29 +73,29 @@ Copy `custom_components/ai_briefing` from the [latest release](https://github.co
    response_variable: briefing
    ```
 
-   The Markdown text is in `briefing.text`, and a stripped version without Markdown or emojis for speakers and notifications is in `briefing.plain_text`. More cards and automations are in [`examples/`](https://github.com/pixelspringer/ai-briefing-home-assistant/tree/main/examples) and in the [documentation](https://pixelspringer.github.io/ai-briefing-home-assistant/examples/).
+   The Markdown text is in `briefing.text`, and a stripped version without Markdown or emojis for speakers and notifications is in `briefing.plain_text`. More cards and automations are in [`examples/`](https://github.com/pixelspringer/ai-briefing-home-assistant/tree/main/examples) and in the [documentation](https://pixelspringer.com/ai-briefing-home-assistant/examples/).
 
 ## Privacy and costs
 
-- **Your data goes to your AI provider.** Each run sends the names of the selected persons, appointment titles, times and locations, weather, to-do items and the states of the selected entities to the AI Task entity. With a cloud provider this data leaves your network; with a local model (e.g. Ollama) it stays at home. Downloaded diagnostics redact appointments, prompts and texts. Details: [Privacy and costs](https://pixelspringer.github.io/ai-briefing-home-assistant/privacy/).
+- **Your data goes to your AI provider.** Each run sends the names of the selected persons, appointment titles, times and locations, weather, to-do items and the states of the selected entities to the AI Task entity. With a cloud provider this data leaves your network; with a local model (e.g. Ollama) it stays at home. Downloaded diagnostics redact appointments, prompts and texts. Details: [Privacy and costs](https://pixelspringer.com/ai-briefing-home-assistant/privacy/).
 - **Each generated briefing is one AI call** (two if the answer was too long). Scheduled runs skip the call when the data, the part of the day, the prompt and the AI Task entity are unchanged, so the interval is an upper limit, not the actual number of calls.
 
 ## Limitations
 
-One AI Briefing entry per Home Assistant (with any number of briefings), data block and default prompt in English and German only, no update between scheduled runs, state limited to 255 characters (the full text is in the `markdown` attribute). See [Limitations and languages](https://pixelspringer.github.io/ai-briefing-home-assistant/limitations/).
+One AI Briefing entry per Home Assistant (with any number of briefings), data block and default prompt in English and German only, no update between scheduled runs, state limited to 255 characters (the full text is in the `markdown` attribute). See [Limitations and languages](https://pixelspringer.com/ai-briefing-home-assistant/limitations/).
 
 ## Documentation
 
 | Page | Content |
 | --- | --- |
-| [Installation and removal](https://pixelspringer.github.io/ai-briefing-home-assistant/installation/) | HACS, manual, removing the integration |
-| [Setup](https://pixelspringer.github.io/ai-briefing-home-assistant/setup/) | main entry, the five briefing steps, schedule |
-| [Prompt](https://pixelspringer.github.io/ai-briefing-home-assistant/prompt/) | global and device prompt, default prompts, data block |
-| [Entities and actions](https://pixelspringer.github.io/ai-briefing-home-assistant/entities/) | entity IDs, attributes, `ai_briefing.generate` |
-| [Examples and use cases](https://pixelspringer.github.io/ai-briefing-home-assistant/examples/) | dashboard (phone, tablet, wall display), TTS on speakers, push notifications |
-| [Privacy and costs](https://pixelspringer.github.io/ai-briefing-home-assistant/privacy/) | data flow, local models, tokens |
-| [Troubleshooting](https://pixelspringer.github.io/ai-briefing-home-assistant/troubleshooting/) | repairs, debug log, diagnostics, common errors |
-| [Limitations and languages](https://pixelspringer.github.io/ai-briefing-home-assistant/limitations/) | known limitations, supported languages |
+| [Installation and removal](https://pixelspringer.com/ai-briefing-home-assistant/installation/) | HACS, manual, removing the integration |
+| [Setup](https://pixelspringer.com/ai-briefing-home-assistant/setup/) | main entry, the five briefing steps, schedule |
+| [Prompt](https://pixelspringer.com/ai-briefing-home-assistant/prompt/) | global and device prompt, default prompts, data block |
+| [Entities and actions](https://pixelspringer.com/ai-briefing-home-assistant/entities/) | entity IDs, attributes, `ai_briefing.generate` |
+| [Examples and use cases](https://pixelspringer.com/ai-briefing-home-assistant/examples/) | dashboard (phone, tablet, wall display), TTS on speakers, push notifications |
+| [Privacy and costs](https://pixelspringer.com/ai-briefing-home-assistant/privacy/) | data flow, local models, tokens |
+| [Troubleshooting](https://pixelspringer.com/ai-briefing-home-assistant/troubleshooting/) | repairs, debug log, diagnostics, common errors |
+| [Limitations and languages](https://pixelspringer.com/ai-briefing-home-assistant/limitations/) | known limitations, supported languages |
 
 ## Support and contributing
 
