@@ -128,7 +128,7 @@ Damit der Prompt kurz bleibt, enthält der Datenblock pro Entität höchstens:
 
 ## Debug-Log
 
-Das Debug-Log zeigt ebenfalls den vollständigen Prompt:
+Den vollständigen Datenblock und Prompt zeigt lokal der Diagnose-Sensor *Prompt* (auch vorab über den Button *Datenblock prüfen*, siehe [Entitäten](entities.md)). Das Debug-Log protokolliert aus Datenschutzgründen keinen Prompt-Text, sondern nur technische Metadaten wie Zeichenzahlen, Daten-Hash und genutzte AI-Task-Entität:
 
 ```yaml
 logger:

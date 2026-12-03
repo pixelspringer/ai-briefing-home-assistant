@@ -128,7 +128,7 @@ To keep the prompt short, the data block contains per entity at most:
 
 ## Debug log
 
-The debug log also shows the full prompt:
+To view the full data block and prompt locally, enable the diagnostic *Prompt* sensor (also without calling the AI via *Check data block*, see [Entities](entities.md)). For privacy reasons the debug log omits the prompt text and records only technical metadata such as character counts, the data hash and the AI Task entity used:
 
 ```yaml
 logger:

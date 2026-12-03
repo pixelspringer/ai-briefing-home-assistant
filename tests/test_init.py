@@ -5,6 +5,7 @@ from __future__ import annotations
 import asyncio
 from datetime import datetime
 import json
+import logging
 from pathlib import Path
 from unittest.mock import patch
 
@@ -536,16 +537,117 @@ async def test_diagnostics(
     )
     result = await async_get_config_entry_diagnostics(hass, mock_entry)
     assert result["ai_task_entity"] == "ai_task.test"
-    assert result["global_prompt"] == "**REDACTED**"
+    assert result["global_prompt_mode"] == "default"
+    assert result["global_prompt"] == ""
     assert len(result["briefings"]) == 2
+    joachim_cfg = result["briefings"][_sid(mock_entry, "Joachim")]["config"]
+    assert joachim_cfg["name"] == "**REDACTED**"
+    assert joachim_cfg["extra_prompt"] == "**REDACTED**"
+    assert joachim_cfg["addressed"] == ["person.joachim"]
 
     device = _device(hass, mock_entry, "Schlafzimmer")
     result = await async_get_device_diagnostics(hass, mock_entry, device)
-    assert "Zahnarzt" not in str(result)
-    assert "Hauptstraße" not in str(result)
+    for leaked in (
+        "Zahnarzt",
+        "Hauptstraße",
+        "Schlafzimmer",
+        "Kalender Linda",
+        "Einkaufsliste",
+        "'Linda'",
+        "'Joachim'",
+    ):
+        assert leaked not in str(result)
     assert result == snapshot(
         exclude=props("version", "subentry_id", "duration_seconds")
     )
+    # Redaction works on a copy and leaves runtime state untouched
+    manager: BriefingManager = mock_entry.runtime_data
+    raw_groups = manager.states[_sid(mock_entry, "Schlafzimmer")].raw_payload["groups"]
+    assert raw_groups[0]["name"] == "Linda"
+
+
+async def test_diagnostics_redacts_generic_states_and_custom_prompt(
+    hass: HomeAssistant,
+    backends: FakeBackends,
+    freezer: FrozenDateTimeFactory,
+    caplog: pytest.LogCaptureFixture,
+) -> None:
+    freezer.move_to(_local(7))
+    hass.states.async_set(
+        "sensor.adresse",
+        "Musterstraße 12",
+        {
+            "friendly_name": "Wohnadresse",
+            "device_class": "enum",
+            "street": "Musterstraße 12",
+            "accuracy": 5,
+        },
+    )
+    hass.states.async_set("lock.haustuer", "locked", {"friendly_name": "Haustür"})
+    backends.todo_items = {
+        "todo.einkauf": [{"summary": "Geschenk für Linda", "due": "2026-10-26"}]
+    }
+    data = briefing_data(
+        "Linda",
+        persons=["person.linda"],
+        addressed=["person.linda"],
+        person_entities={},
+        shared_entities=["todo.einkauf", "sensor.adresse", "lock.haustuer"],
+    )
+    entry = MockConfigEntry(
+        domain=DOMAIN,
+        options={
+            "ai_task_entity": "ai_task.test",
+            "global_prompt": "Geheimer Familien-Prompt",
+        },
+        subentries_data=[subentry(data)],
+    )
+    await _setup(hass, entry)
+    with caplog.at_level(logging.DEBUG, logger="custom_components.ai_briefing"):
+        await hass.services.async_call(DOMAIN, "generate", {}, blocking=True)
+    assert "Generating briefing 'Linda' via ai_task.test" in caplog.text
+    for leaked in (
+        "Musterstraße",
+        "Geschenk",
+        "Geheimer Familien-Prompt",
+        "Guten Morgen Linda",
+    ):
+        assert leaked not in caplog.text
+
+    result = await async_get_config_entry_diagnostics(hass, entry)
+    assert result["global_prompt_mode"] == "custom"
+    assert result["global_prompt"] == "**REDACTED**"
+    for leaked in (
+        "Musterstraße",
+        "Wohnadresse",
+        "Haustür",
+        "Geschenk",
+        "Geheimer Familien-Prompt",
+    ):
+        assert leaked not in str(result)
+
+    briefing = result["briefings"][_sid(entry, "Linda")]
+    groups = briefing["state"]["raw_payload"]["groups"]
+    assert groups[0] == {"person": "person.linda", "name": "**REDACTED**", "items": []}
+    todo_item, address_item, lock_item = groups[1]["items"]
+    assert todo_item["items"] == [{"summary": "**REDACTED**", "due": "2026-10-26"}]
+    assert address_item == {
+        "entity_id": "sensor.adresse",
+        "domain": "sensor",
+        "name": "**REDACTED**",
+        "state": "**REDACTED**",
+        "attributes": {
+            "device_class": "enum",
+            "street": "**REDACTED**",
+            "accuracy": 5,
+        },
+    }
+    assert lock_item == {
+        "entity_id": "lock.haustuer",
+        "domain": "lock",
+        "name": "**REDACTED**",
+        "state": "locked",
+    }
 
 
 async def test_unload(

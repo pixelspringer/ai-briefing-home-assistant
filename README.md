@@ -77,7 +77,7 @@ Copy `custom_components/ai_briefing` from the [latest release](https://github.co
 
 ## Privacy and costs
 
-- **Your data goes to your AI provider.** Each run sends the names of the selected persons, appointment titles, times and locations, weather, to-do items and the states of the selected entities to the AI Task entity. With a cloud provider this data leaves your network; with a local model (e.g. Ollama) it stays at home. Downloaded diagnostics redact appointments, prompts and texts. Details: [Privacy and costs](https://pixelspringer.com/ai-briefing-home-assistant/privacy/).
+- **Your data goes to your AI provider.** Each run sends the names of the selected persons, appointment titles, times and locations, weather, to-do items and the states of the selected entities to the AI Task entity. With a cloud provider this data leaves your network; with a local model (e.g. Ollama) it stays at home. Because a personal briefing brings together sensitive household data, downloaded diagnostics and debug logs strictly redact or omit display names, appointments, to-dos, free-text states, prompts and generated texts. Details: [Privacy and costs](https://pixelspringer.com/ai-briefing-home-assistant/privacy/).
 - **Each generated briefing is one AI call** (two if the answer was too long). Scheduled runs skip the call when the data, the part of the day, the prompt and the AI Task entity are unchanged, so the interval is an upper limit, not the actual number of calls.
 
 ## Limitations

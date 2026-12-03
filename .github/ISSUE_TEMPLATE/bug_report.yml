@@ -98,7 +98,7 @@ body:
       label: Diagnostics
       description: |
         Open the briefing device, then *⋮ → Download diagnostics* and drag the file here.
-        Personal text is redacted, but entity IDs remain visible. **Review the file before uploading.**
+        Personal text, display names and custom prompts are redacted, but entity IDs and Home Assistant device metadata remain visible. **Review the file before uploading.**
         If no diagnostics are available (e.g. setup fails), write "not available" and why.
     validations:
       required: true
@@ -109,7 +109,7 @@ body:
       label: Logs
       description: |
         Relevant lines with debug logging enabled (`custom_components.ai_briefing: debug`), or "none" if nothing is logged.
-        **The debug log contains the full prompt with names, appointments and other personal data. Remove what you do not want to publish.**
+        Prompts and generated texts are not logged, but briefing names and entity IDs appear. **Review the excerpt before uploading.**
       render: text
     validations:
       required: true
