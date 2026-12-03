@@ -56,13 +56,13 @@
       "step": {
         "basics": {
           "title": "Briefing: basics",
-          "description": "One briefing per display or audience, e.g. \"Bedroom\" for two people or \"Linda\" for one.",
+          "description": "Every briefing is aimed at one or more people (e.g. just for Linda, or for two people together)—regardless of whether it is later shown on a dashboard, played over a speaker or sent as a push notification.",
           "data": {
             "name": "Name",
             "persons": "Persons"
           },
           "data_description": {
-            "persons": "The people this briefing is about. Their entities are assigned in step 3."
+            "persons": "The person or people this briefing is for. Their entities are assigned in step 3."
           }
         },
         "addressing": {
@@ -74,7 +74,7 @@
         },
         "entities": {
           "title": "Briefing: entities",
-          "description": "Choose any entities per person and for everyone. Calendars, weather and to-do lists are read for the time window, all other entities contribute their current state. Clear display names help the AI.",
+          "description": "Assign any Home Assistant entities you choose per person and as shared entities (such as appointments, weather, open to-dos, door and window states or lock status). Calendars, weather and to-do lists are read for the time window, all other entities contribute their current state. Clear display names help the AI.",
           "data": {
             "shared_entities": "Shared entities"
           },
@@ -98,7 +98,7 @@
             "start_time": "Start time"
           },
           "data_description": {
-            "extra_prompt_mode": "Use the integration's default display formatting, your own custom device prompt below, or no device prompt.",
+            "extra_prompt_mode": "Use the integration's default formatting, your own custom device prompt below, or no device prompt.",
             "extra_prompt": "Formatting and extra rules for this briefing only, e.g. \"No work appointments on weekends\".",
             "max_chars": "Up to 500. The sensor state shows the first 250 characters as a quick preview; the full text is in the markdown attribute (and without formatting in plain_text).",
             "window_hours": "Hours from now for weather, to-do lists and calendars without their own lookahead.",

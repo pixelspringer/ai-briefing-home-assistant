@@ -6,7 +6,7 @@ from typing import Final
 
 DOMAIN: Final = "ai_briefing"
 
-# Subentry type: one briefing (device) per display / audience
+# Subentry type: one briefing (device) per person or group of people
 SUBENTRY_BRIEFING: Final = "briefing"
 
 # --- Main entry options -----------------------------------------------------

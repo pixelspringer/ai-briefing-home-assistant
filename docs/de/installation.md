@@ -20,7 +20,7 @@ Den Ordner `custom_components/ai_briefing` aus dem [aktuellen Release](https://g
 
 Oder unter *Einstellungen → Geräte & Dienste → Integration hinzufügen → AI Briefing*. Dort wählst du die AI-Task-Entität, die alle Briefings schreibt. Bleibt das Feld leer, nutzt AI Briefing die Standard-Entität für Aufgaben zur Datengenerierung aus den KI-Vorschlägen von Home Assistant.
 
-AI Briefing lässt sich nur einmal hinzufügen. Alle Briefings stecken in diesem einen Eintrag: Die Integrationsseite zeigt jedes Briefing als eigenes Gerät, und über **Briefing hinzufügen** legst du eins pro Display oder Zielgruppe an (siehe [Einrichtung](setup.md)).
+AI Briefing lässt sich nur einmal hinzufügen. Alle Briefings stecken in diesem einen Eintrag: Die Integrationsseite zeigt jedes Briefing als eigenes Gerät, und über **Briefing hinzufügen** legst du jeweils eines für eine Person oder eine Gruppe von Personen an (siehe [Einrichtung](setup.md)).
 
 ![Integrationsseite mit zwei Briefings](assets/screenshots/integration-light.png#only-light)
 ![Integrationsseite mit zwei Briefings](assets/screenshots/integration-dark.png#only-dark)

@@ -2,7 +2,7 @@
 # mkdocs.de.yml builds the German pages into site/de.
 site_name: AI Briefing for Home Assistant
 site_url: https://pixelspringer.github.io/ai-briefing-home-assistant/
-site_description: Short AI-generated briefings for your Home Assistant displays
+site_description: Personal, AI-written short briefings from your Home Assistant entities
 repo_url: https://github.com/pixelspringer/ai-briefing-home-assistant
 repo_name: pixelspringer/ai-briefing-home-assistant
 edit_uri: edit/main/docs/en/

@@ -20,7 +20,7 @@ Copy the folder `custom_components/ai_briefing` from the [latest release](https:
 
 Or go to *Settings → Devices & services → Add integration → AI Briefing* and choose the AI Task entity that writes all briefings. Leave it empty to use the default entity for data generation tasks from the AI suggestions settings of Home Assistant.
 
-AI Briefing can only be added once. All briefings live in this one entry: the integration page lists every briefing as its own device, and **Add briefing** creates one per display or audience (see [Setup](setup.md)).
+AI Briefing can only be added once. All briefings live in this one entry: the integration page lists every briefing as its own device, and **Add briefing** creates one for a person or a group of people (see [Setup](setup.md)).
 
 ![Integration page with two briefings](assets/screenshots/integration-light.png#only-light)
 ![Integration page with two briefings](assets/screenshots/integration-dark.png#only-dark)
