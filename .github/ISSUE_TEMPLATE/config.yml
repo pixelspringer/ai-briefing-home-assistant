@@ -1,7 +1,7 @@
 blank_issues_enabled: false
 contact_links:
   - name: Documentation
-    url: https://pixelspringer.github.io/ai-briefing-home-assistant/
+    url: https://pixelspringer.com/ai-briefing-home-assistant/
     about: Installation, setup, prompt, entities, actions and examples.
   - name: Report a security vulnerability
     url: https://github.com/pixelspringer/ai-briefing-home-assistant/security/advisories/new

@@ -35,10 +35,10 @@ GLOBAL_PROMPT_MODES: Final = [PROMPT_MODE_DEFAULT, PROMPT_MODE_CUSTOM]
 EXTRA_PROMPT_MODES: Final = [PROMPT_MODE_DEFAULT, PROMPT_MODE_CUSTOM, PROMPT_MODE_NONE]
 
 DOCS_PROMPT_URL_EN: Final = (
-    "https://pixelspringer.github.io/ai-briefing-home-assistant/prompt/"
+    "https://pixelspringer.com/ai-briefing-home-assistant/prompt/"
 )
 DOCS_PROMPT_URL_DE: Final = (
-    "https://pixelspringer.github.io/ai-briefing-home-assistant/de/prompt/"
+    "https://pixelspringer.com/ai-briefing-home-assistant/de/prompt/"
 )
 
 DEFAULT_MAX_CHARS: Final = 300

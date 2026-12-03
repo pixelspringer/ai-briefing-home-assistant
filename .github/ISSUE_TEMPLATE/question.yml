@@ -5,7 +5,7 @@ body:
   - type: markdown
     attributes:
       value: |
-        Please check the [documentation](https://pixelspringer.github.io/ai-briefing-home-assistant/) and the existing issues first. If something does not work as documented, use the bug report form instead.
+        Please check the [documentation](https://pixelspringer.com/ai-briefing-home-assistant/) and the existing issues first. If something does not work as documented, use the bug report form instead.
 
   - type: textarea
     id: question

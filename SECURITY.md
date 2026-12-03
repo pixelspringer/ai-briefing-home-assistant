@@ -31,7 +31,7 @@ AI Briefing itself does not contact any external service. It does, however, send
 - If that AI Task entity uses a cloud provider (e.g. OpenAI, Google Gemini, Anthropic), this data leaves your network and is processed under the provider's terms. With a local model (e.g. Ollama) it stays local.
 - Only select entities whose data you are comfortable sharing with the provider. The prompt sensor and the *Check data block* button show exactly what would be sent, without calling the AI.
 
-More details, including what is not sent: [Privacy and costs](https://pixelspringer.github.io/ai-briefing-home-assistant/privacy/).
+More details, including what is not sent: [Privacy and costs](https://pixelspringer.com/ai-briefing-home-assistant/privacy/).
 
 ## Sharing diagnostics and logs
 

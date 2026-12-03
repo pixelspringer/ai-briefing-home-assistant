@@ -17,6 +17,6 @@
 | Oberfläche (Einrichtung, Optionen, Entitäten, Reparaturen, Fehler) | Englisch, Deutsch |
 | Datenblock und Standard-Prompt | Deutsch bei deutscher Systemsprache, Englisch bei allen anderen |
 | Briefing-Text | jede Sprache, die das Modell beherrscht; im globalen Prompt festlegen, z. B. „Antworte immer auf Spanisch“ |
-| Dokumentation | Deutsch, [Englisch](https://pixelspringer.github.io/ai-briefing-home-assistant/) |
+| Dokumentation | Deutsch, [Englisch](https://pixelspringer.com/ai-briefing-home-assistant/) |
 
 Übersetzungen der Oberfläche sind willkommen: `translations/<sprache>.json` mit denselben Schlüsseln wie `en.json` anlegen. Datenblock und Standard-Prompt in einer weiteren Sprache erfordern Änderungen am Code. Siehe [CONTRIBUTING.md](https://github.com/pixelspringer/ai-briefing-home-assistant/blob/main/CONTRIBUTING.md#translations) (englisch).

@@ -17,6 +17,6 @@
 | User interface (setup, options, entities, repairs, errors) | English, German |
 | Data block and default prompt | German for a German system language, English for all others |
 | Briefing text | any language the model speaks; set it in the global prompt, e.g. "Always answer in Spanish" |
-| Documentation | English, [German](https://pixelspringer.github.io/ai-briefing-home-assistant/de/) |
+| Documentation | English, [German](https://pixelspringer.com/ai-briefing-home-assistant/de/) |
 
 Translations of the user interface are welcome: add `translations/<language>.json` with the same keys as `en.json`. A data block and default prompt for another language need changes in the code. See [CONTRIBUTING.md](https://github.com/pixelspringer/ai-briefing-home-assistant/blob/main/CONTRIBUTING.md#translations).
