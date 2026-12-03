@@ -27,15 +27,20 @@ Recommendations:
 
 ## Diagnostics and logs
 
+A personal briefing only works well when plenty of personal household data flows into it—from names and appointments to locations, open tasks and entity states. **Download diagnostics** and the **debug log** therefore redact or omit personal content more strictly than many other integrations.
+
 **Download diagnostics** redacts:
 
-- appointment titles and locations, to-do items and the notes on shared appointments,
-- the lists of addressed and other persons,
-- the global and device prompt, the data block, the prompt and the raw, shortened and final text (`markdown` and `plain_text`).
+- briefing, person and entity display names (`name`) as well as the lists of addressed and other persons,
+- appointment titles, locations, notes on shared appointments and to-do items,
+- free-text states and string attributes of other entities (such as addresses, zone names or notes; only numeric values, `device_class` and standard Home Assistant states like `on`, `off`, `home`, `open` or `locked` remain visible),
+- custom global and device prompts, the data block, the prompt and the raw, shortened and final text (`markdown` and `plain_text`).
 
-Still visible are the configuration (entity IDs such as `person.linda` or `calendar.linda_work`, names of the briefings), display names of persons and entities in the raw data, states and attributes of other entities, results, timings, errors and the AI Task entity. Review the file before attaching it to a public issue.
+Still visible are the technical structure and configuration: entity IDs (such as `person.linda` or `calendar.linda_work`), prompt modes (`default` / `custom` / `none`), time windows, lookahead settings, weather values, numeric states, units, results, timings, token counts, errors and the AI Task entity. Because entity IDs or device names in Home Assistant's outer wrapper of the file can still contain names, review the file briefly before attaching it to a public issue.
 
-The **debug log** and the attributes of the **prompt sensor** contain the full, unredacted prompt. The prompt sensor's long attributes are not stored in the recorder, but every user of your Home Assistant can see them while the sensor is enabled.
+The **debug log** (`custom_components.ai_briefing: debug`) only records technical run metadata (timestamps, the AI Task entity used, character counts, data hash, shortening retries and errors)—**not** the prompt, appointments or generated text. It still includes briefing names and entity IDs, so review log excerpts briefly before publishing them.
+
+By contrast, the attributes of the **prompt sensor** (local to your Home Assistant, disabled by default) intentionally show the **full, unredacted data block and prompt** so you can inspect locally what goes to the AI. Its long attributes are not stored in the recorder, but every user of your Home Assistant can see them while the sensor is enabled—do not paste them unreviewed into public issues.
 
 ## Costs and tokens
 

@@ -27,15 +27,20 @@ Empfehlungen:
 
 ## Diagnose und Logs
 
+Ein persönliches Briefing lebt davon, dass viele persönliche Daten aus dem Haushalt zusammenfließen – von Namen und Terminen über Orte bis zu offenen Aufgaben und Sensorzuständen. **Diagnosedaten herunterladen** und das **Debug-Log** schwärzen bzw. vermeiden persönliche Inhalte deshalb bewusst strenger, als es bei vielen anderen Integrationen üblich ist.
+
 **Diagnosedaten herunterladen** schwärzt:
 
-- Termintitel und Orte, To-do-Aufgaben und die Hinweise auf gemeinsame Termine,
-- die Listen der angesprochenen und weiteren Personen,
-- globalen und Geräte-Prompt, Datenblock, Prompt sowie Roh-, gekürzten und fertigen Text (`markdown` und `plain_text`).
+- Briefing-, Personen- und Entitäts-Anzeigenamen (`name`) sowie die Listen der angesprochenen und weiteren Personen,
+- Termintitel, Orte, Hinweise auf gemeinsame Termine und To-do-Aufgaben,
+- freie Text-Zustände und String-Attribute anderer Entitäten (etwa Adressen, Zonennamen oder Notizen; sichtbar bleiben nur Zahlenwerte, `device_class` und technische Standardzustände wie `on`, `off`, `home`, `open` oder `locked`),
+- eigene globale und Geräte-Prompts, Datenblock, Prompt sowie Roh-, gekürzten und fertigen Text (`markdown` und `plain_text`).
 
-Sichtbar bleiben die Konfiguration (Entitäts-IDs wie `person.linda` oder `calendar.linda_work`, Namen der Briefings), Anzeigenamen von Personen und Entitäten in den Rohdaten, Zustände und Attribute anderer Entitäten, Ergebnisse, Zeiten, Fehler und die AI-Task-Entität. Prüfe die Datei, bevor du sie an ein öffentliches Issue hängst.
+Sichtbar bleiben die technische Struktur und Konfiguration: Entitäts-IDs (wie `person.linda` oder `calendar.linda_work`), Prompt-Modi (`default` / `custom` / `none`), Zeitfenster, Vorlaufzeiten, Wetterwerte, Zahlenzustände, Einheiten, Ergebnisse, Zeiten, Token-Zahlen, Fehler und die AI-Task-Entität. Da Entitäts-IDs oder Gerätenamen im Home-Assistant-Rahmen der Datei weiterhin Namen enthalten können, prüfe die Datei kurz, bevor du sie an ein öffentliches Issue hängst.
 
-Das **Debug-Log** und die Attribute des **Prompt-Sensors** enthalten den vollständigen, ungeschwärzten Prompt. Die langen Attribute des Prompt-Sensors werden nicht im Recorder gespeichert, sind aber für alle Benutzer deines Home Assistant sichtbar, solange der Sensor aktiviert ist.
+Das **Debug-Log** (`custom_components.ai_briefing: debug`) protokolliert nur den technischen Ablauf (Zeitpunkte, genutzte AI-Task-Entität, Zeichenzahlen, Daten-Hash, Kürzungsversuche und Fehler) – **nicht** den Prompt, die Termine oder den erzeugten Text. Es nennt allerdings die Namen der Briefings und Entitäts-IDs; prüfe Log-Auszüge daher vor dem Veröffentlichen kurz.
+
+Die Attribute des **Prompt-Sensors** (lokal in deinem Home Assistant, standardmäßig deaktiviert) enthalten dagegen bewusst den **vollständigen, ungeschwärzten Datenblock und Prompt**, damit du vor Ort genau prüfen kannst, was an die KI geht. Die langen Attribute werden nicht im Recorder gespeichert, sind aber für alle Benutzer deines Home Assistant sichtbar, solange der Sensor aktiviert ist – kopiere sie nicht ungeprüft in öffentliche Issues.
 
 ## Kosten und Tokens
 

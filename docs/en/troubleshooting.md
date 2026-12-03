@@ -12,7 +12,7 @@
         custom_components.ai_briefing: debug
     ```
 
-    Then press *Generate*. The log shows whether a run was skipped, the full prompt and whether the answer had to be shortened. It contains personal data, see [Privacy and costs](privacy.md#diagnostics-and-logs).
+    Then press *Generate*. The log shows whether a run was skipped or generated, which AI Task entity was used, character counts, the data hash and whether the answer had to be shortened—without logging the prompt text itself (see [Privacy and costs](privacy.md#diagnostics-and-logs)).
 
 4. **Download diagnostics** from the three-dot menu of the briefing device and attach it to a [bug report](https://github.com/pixelspringer/ai-briefing-home-assistant/issues/new?template=bug_report.yml).
 

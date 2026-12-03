@@ -5,13 +5,16 @@
     'ai_task_entity_used': 'ai_task.test',
     'briefing': dict({
       'config': dict({
-        'addressed': '**REDACTED**',
+        'addressed': list([
+          'person.linda',
+          'person.joachim',
+        ]),
         'calendar_lookahead': dict({
         }),
         'extra_prompt': '',
         'interval': '60',
         'max_chars': 200,
-        'name': 'Schlafzimmer',
+        'name': '**REDACTED**',
         'person_entities': dict({
           'person.joachim': list([
             'calendar.joachim',
@@ -40,7 +43,7 @@
         'generated_at': '2026-10-26T07:00:00+01:00',
         'last_error': None,
         'last_run_at': '2026-10-26T07:00:00+01:00',
-        'name': 'Schlafzimmer',
+        'name': '**REDACTED**',
         'prompt': '**REDACTED**',
         'raw_payload': dict({
           'addressed': '**REDACTED**',
@@ -61,10 +64,10 @@
                     }),
                   ]),
                   'lookahead_hours': 12,
-                  'name': 'Kalender Linda',
+                  'name': '**REDACTED**',
                 }),
               ]),
-              'name': 'Linda',
+              'name': '**REDACTED**',
               'person': 'person.linda',
             }),
             dict({
@@ -75,7 +78,7 @@
                   'events': list([
                   ]),
                   'lookahead_hours': 12,
-                  'name': 'Kalender Joachim',
+                  'name': '**REDACTED**',
                 }),
                 dict({
                   'attributes': dict({
@@ -83,12 +86,12 @@
                   }),
                   'domain': 'sensor',
                   'entity_id': 'sensor.handy_akku',
-                  'name': 'Handy-Akku',
+                  'name': '**REDACTED**',
                   'state': 45,
                   'unit': '%',
                 }),
               ]),
-              'name': 'Joachim',
+              'name': '**REDACTED**',
               'person': 'person.joachim',
             }),
             dict({
@@ -99,7 +102,7 @@
                   'events': list([
                   ]),
                   'lookahead_hours': 12,
-                  'name': 'Familie',
+                  'name': '**REDACTED**',
                 }),
                 dict({
                   'current_condition': 'teilweise bewölkt',
@@ -108,7 +111,7 @@
                   ]),
                   'domain': 'weather',
                   'entity_id': 'weather.home',
-                  'name': 'Wetter',
+                  'name': '**REDACTED**',
                   'temperature_unit': '°C',
                   'window_hours': 12,
                 }),
@@ -117,7 +120,7 @@
                   'entity_id': 'todo.einkauf',
                   'items': list([
                   ]),
-                  'name': 'Einkaufsliste',
+                  'name': '**REDACTED**',
                 }),
               ]),
               'name': None,
@@ -137,7 +140,8 @@
         'truncated': False,
       }),
     }),
-    'global_prompt': '**REDACTED**',
+    'global_prompt': '',
+    'global_prompt_mode': 'default',
     'language': 'de',
   })
 # ---

@@ -12,7 +12,7 @@
         custom_components.ai_briefing: debug
     ```
 
-    Drück dann *Erzeugen*. Das Log zeigt, ob ein Lauf übersprungen wurde, den vollständigen Prompt und ob die Antwort gekürzt werden musste. Es enthält persönliche Daten, siehe [Datenschutz und Kosten](privacy.md#diagnose-und-logs).
+    Drück dann *Erzeugen*. Das Log zeigt, ob ein Lauf übersprungen oder neu erzeugt wurde, welche AI-Task-Entität genutzt wurde, Zeichenzahlen, den Daten-Hash und ob die Antwort gekürzt werden musste – ohne den Prompt-Text selbst zu protokollieren (siehe [Datenschutz und Kosten](privacy.md#diagnose-und-logs)).
 
 4. **Diagnosedaten herunterladen** im Drei-Punkte-Menü des Briefing-Geräts und an einen [Fehlerbericht](https://github.com/pixelspringer/ai-briefing-home-assistant/issues/new?template=bug_report.yml) hängen.
 

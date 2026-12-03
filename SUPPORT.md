@@ -20,7 +20,7 @@ Please search [existing issues](https://github.com/pixelspringer/ai-briefing-hom
 
 1. **Versions:** Home Assistant (*Settings → About*) and AI Briefing (*HACS* or `manifest.json`). Please update to the latest release first.
 2. **AI Task provider and model**, e.g. OpenAI gpt-5-mini or Ollama with a local model.
-3. **Diagnostics:** *Settings → Devices & services → AI Briefing*, open the briefing device, then *⋮ → Download diagnostics*. Personal text is redacted, but review the file before attaching it (see [SECURITY.md](SECURITY.md#sharing-diagnostics-and-logs)).
+3. **Diagnostics:** *Settings → Devices & services → AI Briefing*, open the briefing device, then *⋮ → Download diagnostics*. Personal text and display names are redacted, though entity IDs and device metadata remain visible—review the file before attaching it (see [SECURITY.md](SECURITY.md#sharing-diagnostics-and-logs)).
 4. **Debug log:** enable debug logging, reproduce the problem (e.g. with the *Generate* button) and attach the relevant lines:
 
    ```yaml
@@ -29,7 +29,7 @@ Please search [existing issues](https://github.com/pixelspringer/ai-briefing-hom
        custom_components.ai_briefing: debug
    ```
 
-   Alternatively use *Enable debug logging* on the integration page; disabling it downloads the log. The debug log contains the **full prompt with personal data**, so remove anything you do not want to publish.
+   Alternatively use *Enable debug logging* on the integration page; disabling it downloads the log. Prompts and generated texts are not logged, but briefing names and entity IDs appear—review the excerpt before publishing (see [SECURITY.md](SECURITY.md#sharing-diagnostics-and-logs)).
 
 5. **Steps to reproduce** and what you expected instead.
 

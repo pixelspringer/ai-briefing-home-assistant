@@ -322,10 +322,19 @@ class BriefingManager:
             and state.last_error is None
             and state.data_hash == fingerprint
         ):
-            _LOGGER.debug("Briefing '%s' unchanged, skipping", state.name)
+            _LOGGER.debug(
+                "Briefing '%s' unchanged (hash=%s), skipping", state.name, fingerprint
+            )
             return RESULT_SKIPPED
 
-        _LOGGER.debug("Prompt for briefing '%s':\n%s", state.name, prompt)
+        _LOGGER.debug(
+            "Generating briefing '%s' via %s (prompt=%s chars, max_chars=%s, hash=%s)",
+            state.name,
+            entity_id,
+            len(prompt),
+            max_chars,
+            fingerprint,
+        )
         task_name = f"AI Briefing {state.name}"
         llm = await async_generate_text(
             self.hass, entity_id=entity_id, instructions=prompt, task_name=task_name
@@ -355,6 +364,12 @@ class BriefingManager:
                 if (shorter := clean_output(retry.text)) and len(shorter) < len(text):
                     text = shorter
         text, truncated = enforce_length(text, max_chars)
+        _LOGGER.debug(
+            "Briefing '%s' generated (%s chars, truncated=%s)",
+            state.name,
+            len(text),
+            truncated,
+        )
 
         state.text = text
         state.generated_at = now
