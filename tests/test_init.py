@@ -519,7 +519,6 @@ async def test_diagnostics(
     backends: FakeBackends,
     freezer: FrozenDateTimeFactory,
     snapshot: SnapshotAssertion,
-    caplog: pytest.LogCaptureFixture,
 ) -> None:
     freezer.move_to(_local(7))
     backends.events = {
@@ -533,15 +532,9 @@ async def test_diagnostics(
         ]
     }
     await _setup(hass, mock_entry)
-    with caplog.at_level(logging.DEBUG, logger="custom_components.ai_briefing"):
-        await hass.services.async_call(
-            DOMAIN, "generate", {"entity_id": BEDROOM}, blocking=True
-        )
-    assert "Generating briefing 'Schlafzimmer' via ai_task.test" in caplog.text
-    assert "Zahnarzt" not in caplog.text
-    assert "Hauptstraße" not in caplog.text
-    assert "Guten Morgen Linda" not in caplog.text
-
+    await hass.services.async_call(
+        DOMAIN, "generate", {"entity_id": BEDROOM}, blocking=True
+    )
     result = await async_get_config_entry_diagnostics(hass, mock_entry)
     assert result["ai_task_entity"] == "ai_task.test"
     assert result["global_prompt_mode"] == "default"
@@ -577,6 +570,7 @@ async def test_diagnostics_redacts_generic_states_and_custom_prompt(
     hass: HomeAssistant,
     backends: FakeBackends,
     freezer: FrozenDateTimeFactory,
+    caplog: pytest.LogCaptureFixture,
 ) -> None:
     freezer.move_to(_local(7))
     hass.states.async_set(
@@ -609,7 +603,16 @@ async def test_diagnostics_redacts_generic_states_and_custom_prompt(
         subentries_data=[subentry(data)],
     )
     await _setup(hass, entry)
-    await hass.services.async_call(DOMAIN, "generate", {}, blocking=True)
+    with caplog.at_level(logging.DEBUG, logger="custom_components.ai_briefing"):
+        await hass.services.async_call(DOMAIN, "generate", {}, blocking=True)
+    assert "Generating briefing 'Linda' via ai_task.test" in caplog.text
+    for leaked in (
+        "Musterstraße",
+        "Geschenk",
+        "Geheimer Familien-Prompt",
+        "Guten Morgen Linda",
+    ):
+        assert leaked not in caplog.text
 
     result = await async_get_config_entry_diagnostics(hass, entry)
     assert result["global_prompt_mode"] == "custom"
