@@ -64,9 +64,9 @@ User-facing texts live in `custom_components/ai_briefing/`:
   ```
 
 - `translations/de.json` must contain the same keys. If you change a text and do not speak German, mention it in the pull request and it will be translated.
-- New languages are welcome: add `translations/<language>.json` with the same keys as `en.json`.
+- New languages are welcome from native or fluent speakers: add `translations/<language>.json` with the same keys as `en.json`. Please do not submit purely AI- or machine-translated files—a personal briefing lives from natural greetings, proper addressing and exact Home Assistant terminology, which require real feel for the language.
 
-The default prompt and the data block are part of the code (`prompt.py`) and currently exist in English and German.
+The default prompts (`const.py`) and the data block (`prompt.py`) are part of the code and currently exist in English and German. For the same reason we do not pre-translate additional languages with AI; if you would like to contribute another language end to end, please open an issue first.
 
 ## Documentation
 
