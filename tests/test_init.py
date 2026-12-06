@@ -566,6 +566,24 @@ async def test_diagnostics(
     assert raw_groups[0]["name"] == "Linda"
 
 
+@pytest.mark.parametrize(
+    "identifier", [(DOMAIN, "unknown"), ("other_domain", "device")]
+)
+async def test_device_diagnostics_without_briefing(
+    hass: HomeAssistant,
+    mock_entry: MockConfigEntry,
+    backends: FakeBackends,
+    identifier: tuple[str, str],
+) -> None:
+    await _setup(hass, mock_entry)
+    device = dr.async_get(hass).async_get_or_create(
+        config_entry_id=mock_entry.entry_id, identifiers={identifier}
+    )
+    result = await async_get_device_diagnostics(hass, mock_entry, device)
+    assert result["briefing"] is None
+    assert result["ai_task_entity"] == "ai_task.test"
+
+
 async def test_diagnostics_redacts_generic_states_and_custom_prompt(
     hass: HomeAssistant,
     backends: FakeBackends,
