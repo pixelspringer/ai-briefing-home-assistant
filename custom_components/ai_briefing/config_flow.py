@@ -77,11 +77,15 @@ def prompt_docs_url(language: str | None) -> str:
     return DOCS_PROMPT_URL_DE if is_german(language) else DOCS_PROMPT_URL_EN
 
 
-def _opt(key: str, value: Any) -> vol.Optional:
-    """Optional field pre-filled via suggested_value so it can be cleared."""
-    if value in (None, "", [], {}):
-        return vol.Optional(key)
-    return vol.Optional(key, description={"suggested_value": value})
+def _suggested(values: dict[str, Any]) -> dict[str, Any]:
+    """Suggested values without empty ones, so those fields stay blank.
+
+    Optional fields are pre-filled via suggested_value instead of default so
+    they can still be cleared.
+    """
+    return {
+        key: value for key, value in values.items() if value not in (None, "", [], {})
+    }
 
 
 def _resolve_prompt(
@@ -106,15 +110,14 @@ def _resolve_prompt(
     return PROMPT_MODE_DEFAULT, "", None
 
 
-def _entry_schema(
-    current: dict[str, Any], language: str | None, *, prev_mode: str
-) -> vol.Schema:
+def _entry_schema(current: dict[str, Any], *, prev_mode: str) -> vol.Schema:
+    """Main entry form without suggested values."""
     mode = current.get(CONF_GLOBAL_PROMPT_MODE) or prev_mode
     return vol.Schema(
         {
-            _opt(
-                CONF_AI_TASK_ENTITY, current.get(CONF_AI_TASK_ENTITY)
-            ): selector.EntitySelector(selector.EntitySelectorConfig(domain="ai_task")),
+            vol.Optional(CONF_AI_TASK_ENTITY): selector.EntitySelector(
+                selector.EntitySelectorConfig(domain="ai_task")
+            ),
             vol.Required(CONF_GLOBAL_PROMPT_MODE, default=mode): (
                 selector.SelectSelector(
                     selector.SelectSelectorConfig(
@@ -124,10 +127,20 @@ def _entry_schema(
                     )
                 )
             ),
-            _opt(
-                CONF_GLOBAL_PROMPT,
-                current.get(CONF_GLOBAL_PROMPT) or default_global_prompt(language),
-            ): selector.TextSelector(selector.TextSelectorConfig(multiline=True)),
+            vol.Optional(CONF_GLOBAL_PROMPT): selector.TextSelector(
+                selector.TextSelectorConfig(multiline=True)
+            ),
+        }
+    )
+
+
+def _entry_suggestions(current: dict[str, Any], language: str | None) -> dict[str, Any]:
+    """Suggested values of the main entry form."""
+    return _suggested(
+        {
+            CONF_AI_TASK_ENTITY: current.get(CONF_AI_TASK_ENTITY),
+            CONF_GLOBAL_PROMPT: current.get(CONF_GLOBAL_PROMPT)
+            or default_global_prompt(language),
         }
     )
 
@@ -193,10 +206,14 @@ class BriefingConfigFlow(ConfigFlow, domain=DOMAIN):
                 return self.async_create_entry(
                     title="AI Briefing", data={}, options=cleaned
                 )
+        current = user_input or {}
         return self.async_show_form(
             step_id="user",
-            data_schema=_entry_schema(  # type: ignore[arg-type, unused-ignore]
-                user_input or {}, language, prev_mode=PROMPT_MODE_DEFAULT
+            data_schema=self.add_suggested_values_to_schema(
+                _entry_schema(  # type: ignore[arg-type, unused-ignore]
+                    current, prev_mode=PROMPT_MODE_DEFAULT
+                ),
+                _entry_suggestions(current, language),
             ),
             errors=errors,
             description_placeholders={"prompt_docs_url": prompt_docs_url(language)},
@@ -223,12 +240,14 @@ class BriefingOptionsFlow(OptionsFlow):
             )
             if not errors:
                 return self.async_create_entry(data=cleaned)
+        current = user_input or dict(self.config_entry.options)
         return self.async_show_form(
             step_id="init",
-            data_schema=_entry_schema(  # type: ignore[arg-type, unused-ignore]
-                user_input or dict(self.config_entry.options),
-                language,
-                prev_mode=prev_mode,
+            data_schema=self.add_suggested_values_to_schema(
+                _entry_schema(  # type: ignore[arg-type, unused-ignore]
+                    current, prev_mode=prev_mode
+                ),
+                _entry_suggestions(current, language),
             ),
             errors=errors,
             description_placeholders={"prompt_docs_url": prompt_docs_url(language)},
@@ -312,14 +331,17 @@ class BriefingSubentryFlow(ConfigSubentryFlow):
         schema = vol.Schema(
             {
                 vol.Required(CONF_NAME, default=current.get(CONF_NAME, "")): str,
-                _opt(CONF_PERSONS, current.get(CONF_PERSONS)): selector.EntitySelector(
+                vol.Optional(CONF_PERSONS): selector.EntitySelector(
                     selector.EntitySelectorConfig(domain="person", multiple=True)
                 ),
             }
         )
         return self.async_show_form(
             step_id="basics",
-            data_schema=schema,  # type: ignore[arg-type, unused-ignore]
+            data_schema=self.add_suggested_values_to_schema(
+                schema,  # type: ignore[arg-type, unused-ignore]
+                _suggested({CONF_PERSONS: current.get(CONF_PERSONS)}),
+            ),
             errors=errors,
         )
 
@@ -371,16 +393,23 @@ class BriefingSubentryFlow(ConfigSubentryFlow):
             self._data[CONF_CALENDAR_LOOKAHEAD] = {}
             return await self.async_step_text()
         mapping = self._data.get(CONF_PERSON_ENTITIES) or {}
-        fields: dict[Any, Any] = {
-            _opt(label, mapping.get(person)): selector.EntitySelector(
-                selector.EntitySelectorConfig(multiple=True)
-            )
-            for label, person in labels.items()
-        }
-        fields[_opt(CONF_SHARED_ENTITIES, self._data.get(CONF_SHARED_ENTITIES))] = (
-            selector.EntitySelector(selector.EntitySelectorConfig(multiple=True))
+        schema = vol.Schema(
+            {
+                vol.Optional(key): selector.EntitySelector(
+                    selector.EntitySelectorConfig(multiple=True)
+                )
+                for key in [*labels, CONF_SHARED_ENTITIES]
+            }
         )
-        return self.async_show_form(step_id="entities", data_schema=vol.Schema(fields))  # type: ignore[arg-type, unused-ignore]
+        suggestions = {label: mapping.get(person) for label, person in labels.items()}
+        suggestions[CONF_SHARED_ENTITIES] = self._data.get(CONF_SHARED_ENTITIES)
+        return self.async_show_form(
+            step_id="entities",
+            data_schema=self.add_suggested_values_to_schema(
+                schema,  # type: ignore[arg-type, unused-ignore]
+                _suggested(suggestions),
+            ),
+        )
 
     async def async_step_lookahead(
         self, user_input: dict[str, Any] | None = None
@@ -398,18 +427,23 @@ class BriefingSubentryFlow(ConfigSubentryFlow):
         previous = self._data.get(CONF_CALENDAR_LOOKAHEAD) or {}
         schema = vol.Schema(
             {
-                _opt(
-                    label,
-                    _hours_to_duration(previous[calendar])
-                    if calendar in previous
-                    else None,
-                ): selector.DurationSelector(
+                vol.Optional(label): selector.DurationSelector(
                     selector.DurationSelectorConfig(enable_day=True)
                 )
-                for label, calendar in self._labels.items()
+                for label in self._labels
             }
         )
-        return self.async_show_form(step_id="lookahead", data_schema=schema)  # type: ignore[arg-type, unused-ignore]
+        return self.async_show_form(
+            step_id="lookahead",
+            data_schema=self.add_suggested_values_to_schema(
+                schema,  # type: ignore[arg-type, unused-ignore]
+                {
+                    label: _hours_to_duration(previous[calendar])
+                    for label, calendar in self._labels.items()
+                    if calendar in previous
+                },
+            ),
+        )
 
     async def async_step_text(
         self, user_input: dict[str, Any] | None = None
@@ -449,10 +483,9 @@ class BriefingSubentryFlow(ConfigSubentryFlow):
                         )
                     )
                 ),
-                _opt(
-                    CONF_EXTRA_PROMPT,
-                    current.get(CONF_EXTRA_PROMPT) or default_extra_prompt(language),
-                ): selector.TextSelector(selector.TextSelectorConfig(multiline=True)),
+                vol.Optional(CONF_EXTRA_PROMPT): selector.TextSelector(
+                    selector.TextSelectorConfig(multiline=True)
+                ),
                 vol.Required(
                     CONF_MAX_CHARS,
                     default=current.get(CONF_MAX_CHARS, DEFAULT_MAX_CHARS),
@@ -493,7 +526,15 @@ class BriefingSubentryFlow(ConfigSubentryFlow):
         )
         return self.async_show_form(
             step_id="text",
-            data_schema=schema,  # type: ignore[arg-type, unused-ignore]
+            data_schema=self.add_suggested_values_to_schema(
+                schema,  # type: ignore[arg-type, unused-ignore]
+                _suggested(
+                    {
+                        CONF_EXTRA_PROMPT: current.get(CONF_EXTRA_PROMPT)
+                        or default_extra_prompt(language)
+                    }
+                ),
+            ),
             errors=errors,
             description_placeholders={"prompt_docs_url": prompt_docs_url(language)},
         )

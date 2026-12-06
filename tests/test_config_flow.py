@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from typing import Any
+
 from homeassistant import config_entries
 from homeassistant.core import HomeAssistant
 from homeassistant.data_entry_flow import FlowResultType
@@ -20,6 +22,15 @@ from custom_components.ai_briefing.const import (
 )
 
 from .conftest import FakeBackends, set_default_ai_task
+
+
+def suggested_values(result: Any) -> dict[str, Any]:
+    """Suggested values of the form fields, by field name."""
+    return {
+        str(key): key.description["suggested_value"]
+        for key in result["data_schema"].schema
+        if key.description and "suggested_value" in key.description
+    }
 
 
 async def test_config_flow(hass: HomeAssistant, backends: FakeBackends) -> None:
@@ -352,3 +363,74 @@ async def test_reconfigure_briefing(
     devices = dr.async_entries_for_config_entry(dr.async_get(hass), mock_entry.entry_id)
     assert all((DOMAIN, joachim.subentry_id) not in d.identifiers for d in devices)
     assert len(devices) == 1
+
+
+async def test_entry_forms_suggest_values(
+    hass: HomeAssistant, mock_entry: MockConfigEntry, backends: FakeBackends
+) -> None:
+    result = await hass.config_entries.flow.async_init(
+        DOMAIN, context={"source": config_entries.SOURCE_USER}
+    )
+    # Empty values are not suggested, the prompt falls back to the default text
+    assert suggested_values(result) == {"global_prompt": DEFAULT_GLOBAL_PROMPT_EN}
+
+    mock_entry.add_to_hass(hass)
+    assert await hass.config_entries.async_setup(mock_entry.entry_id)
+    await hass.async_block_till_done()
+    result = await hass.config_entries.options.async_init(mock_entry.entry_id)
+    assert suggested_values(result) == {
+        "ai_task_entity": "ai_task.test",
+        "global_prompt": DEFAULT_GLOBAL_PROMPT_EN,
+    }
+
+
+async def test_reconfigure_suggests_saved_values(
+    hass: HomeAssistant, mock_entry: MockConfigEntry, backends: FakeBackends
+) -> None:
+    mock_entry.add_to_hass(hass)
+    assert await hass.config_entries.async_setup(mock_entry.entry_id)
+    await hass.async_block_till_done()
+    joachim = next(s for s in mock_entry.subentries.values() if s.title == "Joachim")
+    hass.config_entries.async_update_subentry(
+        mock_entry,
+        joachim,
+        data={**joachim.data, "calendar_lookahead": {"calendar.linda": 30}},
+    )
+    await hass.async_block_till_done()
+
+    result = await mock_entry.start_subentry_reconfigure_flow(hass, joachim.subentry_id)
+    assert result["step_id"] == "basics"
+    assert suggested_values(result) == {"persons": ["person.linda", "person.joachim"]}
+    result = await hass.config_entries.subentries.async_configure(
+        result["flow_id"],
+        {"name": "Joachim", "persons": ["person.linda", "person.joachim"]},
+    )
+    result = await hass.config_entries.subentries.async_configure(
+        result["flow_id"], {"addressed": ["person.joachim"]}
+    )
+    assert result["step_id"] == "entities"
+    assert suggested_values(result) == {
+        "Linda": ["calendar.linda"],
+        "Joachim": ["calendar.joachim", "sensor.handy_akku"],
+        "shared_entities": ["calendar.family", "weather.home", "todo.einkauf"],
+    }
+    result = await hass.config_entries.subentries.async_configure(
+        result["flow_id"],
+        {
+            "Linda": ["calendar.linda"],
+            "Joachim": ["calendar.joachim"],
+            "shared_entities": ["calendar.family"],
+        },
+    )
+    assert result["step_id"] == "lookahead"
+    assert set(result["data_schema"].schema) == {
+        "Kalender Linda",
+        "Kalender Joachim",
+        "Familie",
+    }
+    assert suggested_values(result) == {
+        "Kalender Linda": {"days": 1, "hours": 6, "minutes": 0}
+    }
+    result = await hass.config_entries.subentries.async_configure(result["flow_id"], {})
+    assert result["step_id"] == "text"
+    assert suggested_values(result) == {"extra_prompt": "Sei knapp."}
