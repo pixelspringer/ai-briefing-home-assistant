@@ -121,7 +121,7 @@ class BriefingTextSensor(BriefingEntity, SensorEntity, RestoreEntity):
         )
 
 
-class BriefingLastRunSensor(BriefingEntity, SensorEntity):
+class BriefingLastRunSensor(BriefingEntity, SensorEntity, RestoreEntity):
     """Diagnostics: when the last run happened and what it did."""
 
     _attr_translation_key = "last_run"
@@ -147,6 +147,30 @@ class BriefingLastRunSensor(BriefingEntity, SensorEntity):
             ATTR_TOKEN_USAGE: state.token_usage,
             ATTR_LAST_ERROR: state.last_error,
         }
+
+    async def async_added_to_hass(self) -> None:
+        """Restore time, result and duration of the last run after a restart.
+
+        Token usage and the last error belong to the briefing text and are
+        not restored here.
+        """
+        await super().async_added_to_hass()
+        last = await self.async_get_last_state()
+        if last is None or last.state in ("unknown", "unavailable", ""):
+            return
+        last_run_at = dt_util.parse_datetime(last.state)
+        if last_run_at is None or last_run_at.tzinfo is None:
+            return
+        result = last.attributes.get(ATTR_RESULT)
+        duration = last.attributes.get(ATTR_DURATION)
+        self.manager.async_restore(
+            self._subentry_id,
+            last_run_at=last_run_at,
+            result=result if isinstance(result, str) else None,
+            duration_seconds=float(duration)
+            if isinstance(duration, int | float) and not isinstance(duration, bool)
+            else None,
+        )
 
 
 class BriefingPromptSensor(BriefingEntity, SensorEntity):

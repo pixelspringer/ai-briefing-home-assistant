@@ -501,16 +501,33 @@ async def test_restore_after_restart(
                     "addressed": ["Linda", "Joachim"],
                     "data_hash": "abc",
                 },
-            )
+            ),
+            State(
+                "sensor.ai_briefing_schlafzimmer_letzter_lauf",
+                "2026-10-26T06:00:00+00:00",
+                {"result": "error", "duration_seconds": 1.5},
+            ),
+            State("sensor.ai_briefing_joachim_letzter_lauf", "kein Zeitstempel"),
         ],
     )
     await _setup(hass, mock_entry)
     state = hass.states.get(BEDROOM)
     assert state.state == "Gestern war schön."
     assert state.attributes["addressed"] == ["Linda", "Joachim"]
+    last_run = hass.states.get("sensor.ai_briefing_schlafzimmer_letzter_lauf")
+    assert last_run.state == "2026-10-26T06:00:00+00:00"
+    assert last_run.attributes["result"] == "error"
+    assert last_run.attributes["duration_seconds"] == 1.5
+    assert last_run.attributes["last_error"] is None
+    joachim_run = hass.states.get("sensor.ai_briefing_joachim_letzter_lauf")
+    assert joachim_run.state == "unknown"
     assert not backends.prompts
     manager: BriefingManager = mock_entry.runtime_data
-    assert manager.states[_sid(mock_entry, "Schlafzimmer")].data_hash == "abc"
+    bedroom = manager.states[_sid(mock_entry, "Schlafzimmer")]
+    assert bedroom.data_hash == "abc"
+    manager.async_restore(bedroom.subentry_id, last_run_at=_local(5), result="x")
+    assert bedroom.last_run_at == _local(7)
+    assert bedroom.result == "error"
 
 
 async def test_diagnostics(

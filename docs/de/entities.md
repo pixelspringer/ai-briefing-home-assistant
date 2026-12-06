@@ -33,7 +33,7 @@ Attribute des Briefing-Sensors:
 | `last_error` | Grund des letzten fehlgeschlagenen Laufs, sonst leer |
 | `data_hash` | Fingerabdruck der Daten, mit dem Änderungen erkannt werden |
 
-`markdown`, `plain_text` und `data_hash` sowie die langen Attribute des Prompt-Sensors werden nicht im Recorder gespeichert. Nach einem Neustart wird der letzte Text wiederhergestellt, ohne die KI aufzurufen.
+`markdown`, `plain_text` und `data_hash` sowie die langen Attribute des Prompt-Sensors werden nicht im Recorder gespeichert. Nach einem Neustart oder Reload werden der letzte Text sowie Zeitpunkt, Ergebnis und Dauer des letzten Laufs wiederhergestellt, ohne die KI aufzurufen.
 
 ## Aktion `ai_briefing.generate`
 
