@@ -57,7 +57,7 @@ By contrast, the attributes of the **prompt sensor** (local to your Home Assista
 | daily | 1 |
 
 - The **Generate** button, the action `ai_briefing.generate` and automations that use it always call the AI.
-- Every value in the data block counts as a change. Numbers are rounded to one decimal place and the current temperature to whole degrees, but an entity whose state changes all the time (e.g. power consumption) causes a call on almost every run. Prefer slowly changing entities or a longer interval.
+- Every value in the data block counts as a change. Measurements (states with a unit or state class) and decimal attributes are rounded to one decimal place and the current temperature to whole degrees, but an entity whose state changes all the time (e.g. power consumption) causes a call on almost every run. Prefer slowly changing entities or a longer interval.
 
 **Size of a call:** the default global prompt and default device prompt together have nearly 2,000 characters, a data block typically a few hundred to about 2,000 characters. The state of the prompt sensor shows the actual character count; as a rule of thumb one token is about 4 characters of English text. The answer is limited by the maximum length, about 75 to 100 tokens for 300 characters. What this costs depends on the model; a local model has no API costs.
 

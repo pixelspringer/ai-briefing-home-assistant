@@ -11,6 +11,7 @@ import asyncio
 from collections import Counter
 from datetime import date, datetime, timedelta
 import logging
+import math
 from typing import Any
 
 from homeassistant.components.weather.const import WeatherEntityFeature
@@ -75,6 +76,8 @@ def _round(value: Any, digits: int = 1) -> float | int | None:
     try:
         number = float(value)
     except TypeError, ValueError:
+        return None
+    if not math.isfinite(number):
         return None
     rounded = round(number, digits)
     return int(rounded) if float(rounded).is_integer() else rounded
@@ -325,10 +328,14 @@ def _collect_generic(hass: HomeAssistant, entity_id: str) -> dict[str, Any]:
         item["state"] = "unavailable"
         return item
     value: Any = state.state
-    if (number := _round(value)) is not None:
+    unit = state.attributes.get(ATTR_UNIT_OF_MEASUREMENT)
+    # Only measurements are rounded; versions or line numbers stay verbatim
+    if (unit or state.attributes.get("state_class")) and (
+        number := _round(value)
+    ) is not None:
         value = number
     item["state"] = value
-    if unit := state.attributes.get(ATTR_UNIT_OF_MEASUREMENT):
+    if unit:
         item["unit"] = unit
     attributes: dict[str, Any] = {}
     for key, attr in state.attributes.items():
@@ -340,7 +347,12 @@ def _collect_generic(hass: HomeAssistant, entity_id: str) -> dict[str, Any]:
             continue
         if isinstance(attr, str) and (not attr or len(attr) > _MAX_ATTRIBUTE_LENGTH):
             continue
-        attributes[key] = _round(attr) if isinstance(attr, float) else attr
+        if isinstance(attr, float):
+            if (rounded := _round(attr)) is None:
+                continue
+            attributes[key] = rounded
+        else:
+            attributes[key] = attr
     if attributes:
         item["attributes"] = attributes
     return item

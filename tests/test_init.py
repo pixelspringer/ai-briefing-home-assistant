@@ -650,6 +650,59 @@ async def test_diagnostics_redacts_generic_states_and_custom_prompt(
     }
 
 
+async def test_generic_states_keep_text_and_drop_non_finite_numbers(
+    hass: HomeAssistant, backends: FakeBackends, freezer: FrozenDateTimeFactory
+) -> None:
+    freezer.move_to(_local(7))
+    for entity_id, state, attributes in (
+        ("sensor.version", "2026.10", {}),
+        ("sensor.linie", "04", {}),
+        ("sensor.strom", "123.456", {"state_class": "measurement"}),
+        ("sensor.kaputt", "nan", {"unit_of_measurement": "°C"}),
+        ("sensor.zaehler", "12.34", {"ratio": float("inf"), "level": 2.25}),
+    ):
+        hass.states.async_set(entity_id, state, attributes)
+    entities = [
+        "sensor.version",
+        "sensor.linie",
+        "sensor.handy_akku",
+        "sensor.strom",
+        "sensor.kaputt",
+        "sensor.zaehler",
+    ]
+    data = briefing_data(
+        "Linda",
+        persons=["person.linda"],
+        addressed=["person.linda"],
+        person_entities={},
+        shared_entities=entities,
+    )
+    entry = MockConfigEntry(
+        domain=DOMAIN,
+        options={"ai_task_entity": "ai_task.test"},
+        subentries_data=[subentry(data)],
+    )
+    await _setup(hass, entry)
+    await hass.services.async_call(DOMAIN, "generate", {}, blocking=True)
+
+    manager: BriefingManager = entry.runtime_data
+    payload = manager.states[_sid(entry, "Linda")].raw_payload
+    items = {item["entity_id"]: item for item in payload["groups"][1]["items"]}
+    assert [items[entity_id]["state"] for entity_id in entities] == [
+        "2026.10",
+        "04",
+        45,
+        123.5,
+        "nan",
+        "12.34",
+    ]
+    assert "state_class" not in str(items["sensor.strom"])
+    assert items["sensor.zaehler"]["attributes"] == {"level": 2.2}
+    json.dumps(payload, allow_nan=False)
+    result = await async_get_config_entry_diagnostics(hass, entry)
+    json.dumps(result, allow_nan=False)
+
+
 async def test_unload(
     hass: HomeAssistant, mock_entry: MockConfigEntry, backends: FakeBackends
 ) -> None:
