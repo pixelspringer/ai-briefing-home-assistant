@@ -425,6 +425,46 @@ async def test_forecast_times_without_time_zone_are_local(
     ) in backends.prompts[-1]
 
 
+async def test_calendar_all_day_events(
+    hass: HomeAssistant, backends: FakeBackends, freezer: FrozenDateTimeFactory
+) -> None:
+    freezer.move_to(_local(7))
+    data = briefing_data(
+        "Flur",
+        persons=[],
+        addressed=[],
+        person_entities={},
+        shared_entities=["calendar.family"],
+    )
+    backends.events = {
+        "calendar.family": [
+            # Dict values pass the fake backend like a calendar at a time zone border
+            {
+                "summary": "Gestern",
+                "start": {"date": "2026-10-25"},
+                "end": {"date": "2026-10-26"},
+            },
+            {"summary": "Gestern ohne Ende", "start": "2026-10-25"},
+            {"summary": "Ohne Ende", "start": "2026-10-26"},
+            {"summary": "Urlaub", "start": "2026-10-20", "end": "2026-11-01"},
+        ]
+    }
+    entry = MockConfigEntry(
+        domain=DOMAIN,
+        options={"ai_task_entity": "ai_task.test"},
+        subentries_data=[subentry(data)],
+    )
+    await _setup(hass, entry)
+    await hass.services.async_call(DOMAIN, "generate", {}, blocking=True)
+    prompt = backends.prompts[-1]
+    assert "Gestern" not in prompt
+    assert (
+        "- Familie (nächste 12 Std.): 2 Termine\n"
+        "  - heute (ganztägig, bis Samstag 31.10.): Urlaub\n"
+        "  - heute (ganztägig): Ohne Ende"
+    ) in prompt
+
+
 async def test_long_text_state_preview(
     hass: HomeAssistant, backends: FakeBackends
 ) -> None:

@@ -205,7 +205,7 @@ async def backends(hass: HomeAssistant) -> FakeBackends:
         return parsed
 
     def _overlaps(event: dict[str, Any], start, end) -> bool:
-        ev_start, ev_end = _as_dt(event["start"]), _as_dt(event["end"])
+        ev_start, ev_end = _as_dt(event["start"]), _as_dt(event.get("end"))
         # Malformed events are passed through to test the parser
         return ev_start is None or ev_end is None or (ev_start < end and ev_end > start)
 

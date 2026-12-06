@@ -109,6 +109,8 @@ Gemeinsam:
 
 Steht derselbe Termin in mehreren persönlichen Kalendern, vermerkt der Datenblock das („auch Joachim“).
 
+Termine, die vor heute begonnen haben und noch laufen, erscheinen als heute mit ihrem Ende, z. B. `heute (ganztägig, bis Samstag 05.12.): Urlaub` oder `heute (bis morgen 10:00 Uhr): Rufbereitschaft`. Mehrtägige Ganztagstermine nennen außerdem ihren letzten Tag.
+
 ## Zu lange Antworten
 
 Der Prompt gibt der KI die maximale Länge vor. Hält sie sich nicht daran, kürzt die Integration die Antwort. Zuerst bekommt die KI den vollständigen Prompt noch einmal mit einem Hinweis, wie lang ihre Antwort war. So bleiben Begrüßung, Anrede und Form erhalten. Ist der Text dann immer noch zu lang, wird er am Satzende abgeschnitten und das Attribut `truncated` ist `true`. Anführungszeichen oder Codeblöcke um die Antwort werden entfernt.

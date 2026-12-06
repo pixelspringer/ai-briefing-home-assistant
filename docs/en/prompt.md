@@ -109,6 +109,8 @@ Shared:
 
 If the same appointment is in several personal calendars, the data block notes that ("also Joachim").
 
+Appointments that started before today and are still running appear as today with their end, e.g. `today (all day, until Saturday 2026-12-05): Vacation` or `today (until tomorrow 10:00): On call`. All-day appointments spanning several days also show their last day.
+
 ## Too long answers
 
 The prompt tells the AI the maximum length. If the AI ignores it, the integration shortens the answer. First the AI gets the full prompt once more plus a note on how long its answer was, so greeting, addressing and form are kept. If that is still too long, the text is cut at the end of a sentence and the attribute `truncated` is `true`. Quotes or code blocks around the answer are removed.
