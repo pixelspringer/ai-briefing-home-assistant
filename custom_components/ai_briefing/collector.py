@@ -126,10 +126,13 @@ def _parse_event_time(value: Any) -> tuple[datetime, bool]:
 def _normalise_event(raw: dict[str, Any], now: datetime) -> dict[str, Any] | None:
     try:
         start, all_day = _parse_event_time(raw.get("start"))
-        end, _ = _parse_event_time(raw.get("end", raw.get("start")))
+        end, _ = _parse_event_time(raw.get("end") or raw.get("start"))
     except ValueError, TypeError:
         return None
-    if end <= now and not all_day:
+    if all_day and end <= start:
+        # The end of an all-day event is exclusive; missing means one day
+        end = dt_util.start_of_local_day(start.date() + timedelta(days=1))
+    if end <= now:
         return None
     event = {
         "summary": (raw.get("summary") or "").strip(),

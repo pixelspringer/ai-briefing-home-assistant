@@ -119,6 +119,83 @@ def test_render_data_block_english() -> None:
     assert "- Geburtstage (next 7 days): 1 appointment" in text
 
 
+def _calendar_block(events: list[dict], language: str) -> list[str]:
+    payload = {
+        "now": "2026-10-26T07:00:00+01:00",
+        "daypart": "morning",
+        "max_chars": 200,
+        "groups": [
+            {
+                "name": None,
+                "items": [
+                    {
+                        "domain": "calendar",
+                        "name": "Familie",
+                        "lookahead_hours": 168,
+                        "events": events,
+                    }
+                ],
+            }
+        ],
+    }
+    return render_data_block(payload, language).splitlines()[-len(events) :]
+
+
+CALENDAR_EVENTS = [
+    {"summary": "Urlaub", "start": "2026-10-20", "end": "2026-11-01", "all_day": True},
+    {"summary": "Messe", "start": "2026-10-25", "end": "2026-10-27", "all_day": True},
+    {
+        "summary": "Nachtdienst",
+        "start": "2026-10-25T22:00:00+01:00",
+        "end": "2026-10-26T09:00:00+01:00",
+        "all_day": False,
+    },
+    {
+        "summary": "Rufbereitschaft",
+        "start": "2026-10-25T10:00:00+01:00",
+        "end": "2026-10-27T10:00:00+01:00",
+        "all_day": False,
+    },
+    {"summary": "Kurs", "start": "2026-10-28", "end": "2026-10-31", "all_day": True},
+    {
+        "summary": "Kaputt",
+        "start": "2026-10-29",
+        "end": "unbekannt",
+        "all_day": True,
+    },
+    {
+        "summary": "Defekt",
+        "start": "2026-10-29T10:00:00+01:00",
+        "end": "unbekannt",
+        "all_day": False,
+    },
+]
+
+
+def test_render_ongoing_and_multi_day_events_german() -> None:
+    assert _calendar_block(CALENDAR_EVENTS, "de") == [
+        "  - heute (ganztägig, bis Samstag 31.10.): Urlaub",
+        "  - heute (ganztägig): Messe",
+        "  - heute (bis 09:00 Uhr): Nachtdienst",
+        "  - heute (bis morgen 10:00 Uhr): Rufbereitschaft",
+        "  - übermorgen (ganztägig, bis Freitag 30.10.): Kurs",
+        "  - Donnerstag 29.10. (ganztägig): Kaputt",
+        "  - Donnerstag 29.10. 10:00 Uhr: Defekt",
+    ]
+
+
+def test_render_ongoing_and_multi_day_events_english() -> None:
+    assert _calendar_block(CALENDAR_EVENTS, "en") == [
+        "  - today (all day, until Saturday 2026-10-31): Urlaub",
+        "  - today (all day): Messe",
+        "  - today (until 09:00): Nachtdienst",
+        "  - today (until tomorrow 10:00): Rufbereitschaft",
+        "  - Wednesday 2026-10-28 (all day, until Friday 2026-10-30): Kurs",
+        "  - Thursday 2026-10-29 (all day): Kaputt",
+        "  - Thursday 2026-10-29 10:00: Defekt",
+    ]
+
+
 def test_translate_condition() -> None:
     assert set(CONDITIONS_EN) == set(CONDITIONS_DE)
     assert translate_condition("partlycloudy", "en") == "partly cloudy"
