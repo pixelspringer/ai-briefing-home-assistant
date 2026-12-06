@@ -61,4 +61,4 @@ By contrast, the attributes of the **prompt sensor** (local to your Home Assista
 
 **Size of a call:** the default global prompt and default device prompt together have nearly 2,000 characters, a data block typically a few hundred to about 2,000 characters. The state of the prompt sensor shows the actual character count; as a rule of thumb one token is about 4 characters of English text. The answer is limited by the maximum length, about 75 to 100 tokens for 300 characters. What this costs depends on the model; a local model has no API costs.
 
-**`token_usage`:** the attribute shows the token counts of the first call, if the AI Task integration includes them in its response. Many integrations do not, then it is empty. The usage page of your provider shows the exact numbers.
+**`token_usage`:** the attribute shows the token counts of the run, if the AI Task integration includes them in its response. Many integrations do not, then it is empty. If the answer was too long and had to be shortened, it is the sum of both calls, even when the shortened answer is not used. The usage page of your provider shows the exact numbers.

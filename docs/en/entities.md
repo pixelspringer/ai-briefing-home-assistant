@@ -29,7 +29,7 @@ Attributes of the briefing sensor:
 | `char_count` | length of the text |
 | `truncated` | `true` if the text had to be cut at a sentence end, see [Prompt](prompt.md#too-long-answers) |
 | `addressed` | names of the persons addressed directly |
-| `token_usage` | token usage of the AI call, if the AI Task integration reports it, see [Privacy and costs](privacy.md#costs-and-tokens) |
+| `token_usage` | token usage of the AI call, if the AI Task integration reports it; the sum of both calls if the answer had to be shortened, see [Privacy and costs](privacy.md#costs-and-tokens) |
 | `last_error` | reason of the last failed run, otherwise empty |
 | `data_hash` | fingerprint of the data used to detect changes |
 

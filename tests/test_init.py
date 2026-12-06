@@ -493,6 +493,14 @@ async def test_too_long_answer_is_shortened(
     long_text = "Das ist ein sehr langer Satz. " * 20
     short_text = "Guten Abend Linda und Joachim! Um **19:30 Uhr** ist Kickboxen."
     backends.answers = [long_text, long_text, long_text, short_text]
+    backends.ai_extra = {
+        "usage": {
+            "total_tokens": 42,
+            "details": {"cached_tokens": 1.5},
+            "model": "test",
+            "estimated": True,
+        }
+    }
     await _setup(hass, mock_entry)
 
     # retry is still too long -> cut at a sentence boundary
@@ -525,6 +533,16 @@ async def test_too_long_answer_is_shortened(
     prompt = hass.states.get("sensor.ai_briefing_schlafzimmer_prompt")
     assert prompt.attributes["raw_response"] == long_text
     assert prompt.attributes["shortened_response"] == short_text
+    # both calls of this run are billed, numbers are added up
+    usage = {
+        "total_tokens": 84,
+        "details": {"cached_tokens": 3.0},
+        "model": "test",
+        "estimated": True,
+    }
+    assert state.attributes["token_usage"] == usage
+    last_run = hass.states.get("sensor.ai_briefing_schlafzimmer_letzter_lauf")
+    assert last_run.attributes["token_usage"] == usage
 
 
 async def test_error_keeps_previous_text(

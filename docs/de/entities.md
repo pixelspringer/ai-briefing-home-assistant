@@ -29,7 +29,7 @@ Attribute des Briefing-Sensors:
 | `char_count` | Länge des Texts |
 | `truncated` | `true`, wenn der Text am Satzende abgeschnitten werden musste, siehe [Prompt](prompt.md#zu-lange-antworten) |
 | `addressed` | Namen der direkt angesprochenen Personen |
-| `token_usage` | Token-Verbrauch des KI-Aufrufs, sofern die AI-Task-Integration ihn meldet, siehe [Datenschutz und Kosten](privacy.md#kosten-und-tokens) |
+| `token_usage` | Token-Verbrauch des KI-Aufrufs, sofern die AI-Task-Integration ihn meldet; die Summe beider Aufrufe, wenn gekürzt werden musste, siehe [Datenschutz und Kosten](privacy.md#kosten-und-tokens) |
 | `last_error` | Grund des letzten fehlgeschlagenen Laufs, sonst leer |
 | `data_hash` | Fingerabdruck der Daten, mit dem Änderungen erkannt werden |
 
