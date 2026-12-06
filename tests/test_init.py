@@ -388,6 +388,83 @@ async def test_calendar_lookahead(
     )
 
 
+async def test_forecast_times_without_time_zone_are_local(
+    hass: HomeAssistant, backends: FakeBackends, freezer: FrozenDateTimeFactory
+) -> None:
+    freezer.move_to(_local(7))
+    backends.hourly = [
+        {"datetime": "2026-10-26T08:00:00", "temperature": 8, "condition": "rainy"}
+    ]
+    # 23:00 local would be the next day if read as UTC
+    backends.daily = [
+        {
+            "datetime": "2026-10-26T23:00:00",
+            "condition": "cloudy",
+            "temperature": 11,
+            "templow": 5,
+        }
+    ]
+    data = briefing_data(
+        "Flur",
+        persons=[],
+        addressed=[],
+        person_entities={},
+        shared_entities=["weather.home"],
+    )
+    entry = MockConfigEntry(
+        domain=DOMAIN,
+        options={"ai_task_entity": "ai_task.test"},
+        subentries_data=[subentry(data)],
+    )
+    await _setup(hass, entry)
+    await hass.services.async_call(DOMAIN, "generate", {}, blocking=True)
+    assert (
+        "- Wetter: aktuell teilweise bewölkt, 12 °C; "
+        "nächste 12 Std.: Regen, max 8 °C, min 8 °C\n"
+        "  - heute: bewölkt, max 11 °C, min 5 °C"
+    ) in backends.prompts[-1]
+
+
+async def test_calendar_all_day_events(
+    hass: HomeAssistant, backends: FakeBackends, freezer: FrozenDateTimeFactory
+) -> None:
+    freezer.move_to(_local(7))
+    data = briefing_data(
+        "Flur",
+        persons=[],
+        addressed=[],
+        person_entities={},
+        shared_entities=["calendar.family"],
+    )
+    backends.events = {
+        "calendar.family": [
+            # Dict values pass the fake backend like a calendar at a time zone border
+            {
+                "summary": "Gestern",
+                "start": {"date": "2026-10-25"},
+                "end": {"date": "2026-10-26"},
+            },
+            {"summary": "Gestern ohne Ende", "start": "2026-10-25"},
+            {"summary": "Ohne Ende", "start": "2026-10-26"},
+            {"summary": "Urlaub", "start": "2026-10-20", "end": "2026-11-01"},
+        ]
+    }
+    entry = MockConfigEntry(
+        domain=DOMAIN,
+        options={"ai_task_entity": "ai_task.test"},
+        subentries_data=[subentry(data)],
+    )
+    await _setup(hass, entry)
+    await hass.services.async_call(DOMAIN, "generate", {}, blocking=True)
+    prompt = backends.prompts[-1]
+    assert "Gestern" not in prompt
+    assert (
+        "- Familie (nächste 12 Std.): 2 Termine\n"
+        "  - heute (ganztägig, bis Samstag 31.10.): Urlaub\n"
+        "  - heute (ganztägig): Ohne Ende"
+    ) in prompt
+
+
 async def test_long_text_state_preview(
     hass: HomeAssistant, backends: FakeBackends
 ) -> None:
@@ -416,6 +493,14 @@ async def test_too_long_answer_is_shortened(
     long_text = "Das ist ein sehr langer Satz. " * 20
     short_text = "Guten Abend Linda und Joachim! Um **19:30 Uhr** ist Kickboxen."
     backends.answers = [long_text, long_text, long_text, short_text]
+    backends.ai_extra = {
+        "usage": {
+            "total_tokens": 42,
+            "details": {"cached_tokens": 1.5},
+            "model": "test",
+            "estimated": True,
+        }
+    }
     await _setup(hass, mock_entry)
 
     # retry is still too long -> cut at a sentence boundary
@@ -448,6 +533,16 @@ async def test_too_long_answer_is_shortened(
     prompt = hass.states.get("sensor.ai_briefing_schlafzimmer_prompt")
     assert prompt.attributes["raw_response"] == long_text
     assert prompt.attributes["shortened_response"] == short_text
+    # both calls of this run are billed, numbers are added up
+    usage = {
+        "total_tokens": 84,
+        "details": {"cached_tokens": 3.0},
+        "model": "test",
+        "estimated": True,
+    }
+    assert state.attributes["token_usage"] == usage
+    last_run = hass.states.get("sensor.ai_briefing_schlafzimmer_letzter_lauf")
+    assert last_run.attributes["token_usage"] == usage
 
 
 async def test_error_keeps_previous_text(
@@ -501,16 +596,33 @@ async def test_restore_after_restart(
                     "addressed": ["Linda", "Joachim"],
                     "data_hash": "abc",
                 },
-            )
+            ),
+            State(
+                "sensor.ai_briefing_schlafzimmer_letzter_lauf",
+                "2026-10-26T06:00:00+00:00",
+                {"result": "error", "duration_seconds": 1.5},
+            ),
+            State("sensor.ai_briefing_joachim_letzter_lauf", "kein Zeitstempel"),
         ],
     )
     await _setup(hass, mock_entry)
     state = hass.states.get(BEDROOM)
     assert state.state == "Gestern war schön."
     assert state.attributes["addressed"] == ["Linda", "Joachim"]
+    last_run = hass.states.get("sensor.ai_briefing_schlafzimmer_letzter_lauf")
+    assert last_run.state == "2026-10-26T06:00:00+00:00"
+    assert last_run.attributes["result"] == "error"
+    assert last_run.attributes["duration_seconds"] == 1.5
+    assert last_run.attributes["last_error"] is None
+    joachim_run = hass.states.get("sensor.ai_briefing_joachim_letzter_lauf")
+    assert joachim_run.state == "unknown"
     assert not backends.prompts
     manager: BriefingManager = mock_entry.runtime_data
-    assert manager.states[_sid(mock_entry, "Schlafzimmer")].data_hash == "abc"
+    bedroom = manager.states[_sid(mock_entry, "Schlafzimmer")]
+    assert bedroom.data_hash == "abc"
+    manager.async_restore(bedroom.subentry_id, last_run_at=_local(5), result="x")
+    assert bedroom.last_run_at == _local(7)
+    assert bedroom.result == "error"
 
 
 async def test_diagnostics(
@@ -564,6 +676,24 @@ async def test_diagnostics(
     manager: BriefingManager = mock_entry.runtime_data
     raw_groups = manager.states[_sid(mock_entry, "Schlafzimmer")].raw_payload["groups"]
     assert raw_groups[0]["name"] == "Linda"
+
+
+@pytest.mark.parametrize(
+    "identifier", [(DOMAIN, "unknown"), ("other_domain", "device")]
+)
+async def test_device_diagnostics_without_briefing(
+    hass: HomeAssistant,
+    mock_entry: MockConfigEntry,
+    backends: FakeBackends,
+    identifier: tuple[str, str],
+) -> None:
+    await _setup(hass, mock_entry)
+    device = dr.async_get(hass).async_get_or_create(
+        config_entry_id=mock_entry.entry_id, identifiers={identifier}
+    )
+    result = await async_get_device_diagnostics(hass, mock_entry, device)
+    assert result["briefing"] is None
+    assert result["ai_task_entity"] == "ai_task.test"
 
 
 async def test_diagnostics_redacts_generic_states_and_custom_prompt(
@@ -648,6 +778,59 @@ async def test_diagnostics_redacts_generic_states_and_custom_prompt(
         "name": "**REDACTED**",
         "state": "locked",
     }
+
+
+async def test_generic_states_keep_text_and_drop_non_finite_numbers(
+    hass: HomeAssistant, backends: FakeBackends, freezer: FrozenDateTimeFactory
+) -> None:
+    freezer.move_to(_local(7))
+    for entity_id, state, attributes in (
+        ("sensor.version", "2026.10", {}),
+        ("sensor.linie", "04", {}),
+        ("sensor.strom", "123.456", {"state_class": "measurement"}),
+        ("sensor.kaputt", "nan", {"unit_of_measurement": "°C"}),
+        ("sensor.zaehler", "12.34", {"ratio": float("inf"), "level": 2.25}),
+    ):
+        hass.states.async_set(entity_id, state, attributes)
+    entities = [
+        "sensor.version",
+        "sensor.linie",
+        "sensor.handy_akku",
+        "sensor.strom",
+        "sensor.kaputt",
+        "sensor.zaehler",
+    ]
+    data = briefing_data(
+        "Linda",
+        persons=["person.linda"],
+        addressed=["person.linda"],
+        person_entities={},
+        shared_entities=entities,
+    )
+    entry = MockConfigEntry(
+        domain=DOMAIN,
+        options={"ai_task_entity": "ai_task.test"},
+        subentries_data=[subentry(data)],
+    )
+    await _setup(hass, entry)
+    await hass.services.async_call(DOMAIN, "generate", {}, blocking=True)
+
+    manager: BriefingManager = entry.runtime_data
+    payload = manager.states[_sid(entry, "Linda")].raw_payload
+    items = {item["entity_id"]: item for item in payload["groups"][1]["items"]}
+    assert [items[entity_id]["state"] for entity_id in entities] == [
+        "2026.10",
+        "04",
+        45,
+        123.5,
+        "nan",
+        "12.34",
+    ]
+    assert "state_class" not in str(items["sensor.strom"])
+    assert items["sensor.zaehler"]["attributes"] == {"level": 2.2}
+    json.dumps(payload, allow_nan=False)
+    result = await async_get_config_entry_diagnostics(hass, entry)
+    json.dumps(result, allow_nan=False)
 
 
 async def test_unload(

@@ -104,6 +104,40 @@ class BriefingState:
         return data
 
 
+def _is_number(value: Any) -> bool:
+    """Return whether the value is an int or float, but not a bool."""
+    return isinstance(value, int | float) and not isinstance(value, bool)
+
+
+def _sum_usage(
+    first: dict[str, Any] | None, second: dict[str, Any] | None
+) -> dict[str, Any] | None:
+    """Add up the token usage of two LLM calls.
+
+    Numbers are summed key by key, nested dicts recursively. Other values
+    keep the first call's value; keys only the second call has are added.
+
+    Args:
+        first: Usage of the first call, if the provider reported any.
+        second: Usage of the second call, if the provider reported any.
+
+    Returns:
+        The combined usage, or the other one if one of them is None.
+    """
+    if first is None or second is None:
+        return first if second is None else second
+    total = dict(first)
+    for key, value in second.items():
+        current = total.get(key)
+        if _is_number(current) and _is_number(value):
+            total[key] = current + value
+        elif isinstance(current, dict) and isinstance(value, dict):
+            total[key] = _sum_usage(current, value)
+        else:
+            total.setdefault(key, value)
+    return total
+
+
 def schedule_times(interval: str, start: str) -> tuple[list[int], list[int]]:
     """Hours and minutes of all runs: start time plus multiples of the interval.
 
@@ -341,6 +375,7 @@ class BriefingManager:
         )
         state.raw_response = llm.text
         state.shortened_response = None
+        token_usage = llm.token_usage
         text = clean_output(llm.text)
         if not text:
             raise BriefingLLMError("empty_answer")
@@ -361,6 +396,8 @@ class BriefingManager:
                 _LOGGER.debug("Shorten retry failed: %s", err)
             else:
                 state.shortened_response = retry.text
+                # The retry is billed even when its answer is not used
+                token_usage = _sum_usage(token_usage, retry.token_usage)
                 if (shorter := clean_output(retry.text)) and len(shorter) < len(text):
                     text = shorter
         text, truncated = enforce_length(text, max_chars)
@@ -374,7 +411,7 @@ class BriefingManager:
         state.text = text
         state.generated_at = now
         state.truncated = truncated
-        state.token_usage = llm.token_usage
+        state.token_usage = token_usage
         state.last_error = None
         state.addressed = list(payload["addressed"])
         state.data_hash = fingerprint
@@ -443,9 +480,18 @@ class BriefingManager:
 
     @callback
     def async_restore(self, subentry_id: str, **values: Any) -> None:
-        """Seed the text restored from the state machine after a restart."""
+        """Seed values restored from the state machine after a restart.
+
+        Each sensor restores its own group of fields, keyed by `text` or
+        `last_run_at`. A group is only seeded while its key field is unset, so
+        a newer run is never overwritten.
+        """
         state = self.states[subentry_id]
-        if state.text is not None:
+        if any(
+            getattr(state, key) is not None
+            for key in ("text", "last_run_at")
+            if key in values
+        ):
             return
         for key, value in values.items():
             setattr(state, key, value)

@@ -162,8 +162,13 @@ async def async_get_config_entry_diagnostics(
 async def async_get_device_diagnostics(
     hass: HomeAssistant, entry: BriefingConfigEntry, device: DeviceEntry
 ) -> dict[str, Any]:
-    """Diagnostics of one briefing device."""
+    """Diagnostics of one briefing device.
+
+    Orphaned devices without a matching briefing only report the main data.
+    """
     subentry_id = next(
-        ident for domain, ident in device.identifiers if domain == DOMAIN
+        (ident for domain, ident in device.identifiers if domain == DOMAIN), None
     )
+    if subentry_id is None or subentry_id not in entry.runtime_data.briefings:
+        return {**_main(entry), "briefing": None}
     return {**_main(entry), "briefing": _briefing(entry, subentry_id)}
