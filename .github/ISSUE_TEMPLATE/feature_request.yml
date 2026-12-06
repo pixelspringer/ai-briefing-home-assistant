@@ -5,7 +5,7 @@ body:
   - type: markdown
     attributes:
       value: |
-        Thanks for the suggestion. Please check the [roadmap in the README](https://github.com/pixelspringer/ai-briefing-home-assistant#roadmap) and the existing issues first.
+        Thanks for the suggestion. Please check the [known limitations](https://pixelspringer.com/ai-briefing-home-assistant/limitations/) and the existing issues first.
 
   - type: checkboxes
     id: checks
