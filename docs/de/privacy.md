@@ -57,7 +57,7 @@ Die Attribute des **Prompt-Sensors** (lokal in deinem Home Assistant, standardm�
 | täglich | 1 |
 
 - Der Button **Erzeugen**, die Aktion `ai_briefing.generate` und Automationen, die sie nutzen, rufen die KI immer auf.
-- Jeder Wert im Datenblock zählt als Änderung. Zahlen werden auf eine Nachkommastelle gerundet und die aktuelle Temperatur auf ganze Grad, aber eine Entität, deren Zustand sich ständig ändert (z. B. Stromverbrauch), löst fast bei jedem Lauf einen Aufruf aus. Wähle lieber langsam veränderliche Entitäten oder ein längeres Intervall.
+- Jeder Wert im Datenblock zählt als Änderung. Messwerte (Zustände mit Einheit oder State-Klasse) und Kommazahl-Attribute werden auf eine Nachkommastelle gerundet und die aktuelle Temperatur auf ganze Grad, aber eine Entität, deren Zustand sich ständig ändert (z. B. Stromverbrauch), löst fast bei jedem Lauf einen Aufruf aus. Wähle lieber langsam veränderliche Entitäten oder ein längeres Intervall.
 
 **Größe eines Aufrufs:** Globaler Standard-Prompt und Standard-Geräte-Prompt haben zusammen knapp 2.000 Zeichen, ein Datenblock typischerweise einige hundert bis etwa 2.000 Zeichen. Der Zustand des Prompt-Sensors zeigt die tatsächliche Zeichenzahl; als Faustregel entspricht ein Token etwa 4 Zeichen englischem Text, bei deutschem Text sind es etwas weniger. Die Antwort ist durch die maximale Länge begrenzt, etwa 75 bis 100 Tokens bei 300 Zeichen. Was das kostet, hängt vom Modell ab; ein lokales Modell verursacht keine API-Kosten.
 

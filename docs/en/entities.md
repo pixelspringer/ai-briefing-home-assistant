@@ -33,7 +33,7 @@ Attributes of the briefing sensor:
 | `last_error` | reason of the last failed run, otherwise empty |
 | `data_hash` | fingerprint of the data used to detect changes |
 
-`markdown`, `plain_text` and `data_hash` as well as the long attributes of the prompt sensor are not stored in the recorder. After a restart the last text is restored without calling the AI.
+`markdown`, `plain_text` and `data_hash` as well as the long attributes of the prompt sensor are not stored in the recorder. After a restart or reload the last text and the time, result and duration of the last run are restored without calling the AI.
 
 ## Action `ai_briefing.generate`
 

@@ -11,6 +11,7 @@ import asyncio
 from collections import Counter
 from datetime import date, datetime, timedelta
 import logging
+import math
 from typing import Any
 
 from homeassistant.components.weather.const import WeatherEntityFeature
@@ -76,6 +77,8 @@ def _round(value: Any, digits: int = 1) -> float | int | None:
         number = float(value)
     except TypeError, ValueError:
         return None
+    if not math.isfinite(number):
+        return None
     rounded = round(number, digits)
     return int(rounded) if float(rounded).is_integer() else rounded
 
@@ -91,6 +94,21 @@ def _response_items(
     return [value for value in values if isinstance(value, dict)]
 
 
+def _parse_aware_datetime(value: Any) -> datetime | None:
+    """Parse an ISO timestamp, treating values without time zone as local time.
+
+    Args:
+        value: The raw timestamp, converted to a string before parsing.
+
+    Returns:
+        An aware datetime, or None if the value cannot be parsed.
+    """
+    parsed = dt_util.parse_datetime(str(value))
+    if parsed is not None and parsed.tzinfo is None:
+        parsed = parsed.replace(tzinfo=dt_util.get_default_time_zone())
+    return parsed
+
+
 def _parse_event_time(value: Any) -> tuple[datetime, bool]:
     """Parse a calendar event start/end into an aware datetime + all-day flag."""
     if isinstance(value, dict):
@@ -99,21 +117,22 @@ def _parse_event_time(value: Any) -> tuple[datetime, bool]:
     if len(text) == 10:
         day = date.fromisoformat(text)
         return dt_util.start_of_local_day(day), True
-    parsed = dt_util.parse_datetime(text)
+    parsed = _parse_aware_datetime(text)
     if parsed is None:
         raise ValueError(f"Unparseable event time: {value}")
-    if parsed.tzinfo is None:
-        parsed = parsed.replace(tzinfo=dt_util.get_default_time_zone())
     return parsed, False
 
 
 def _normalise_event(raw: dict[str, Any], now: datetime) -> dict[str, Any] | None:
     try:
         start, all_day = _parse_event_time(raw.get("start"))
-        end, _ = _parse_event_time(raw.get("end", raw.get("start")))
+        end, _ = _parse_event_time(raw.get("end") or raw.get("start"))
     except ValueError, TypeError:
         return None
-    if end <= now and not all_day:
+    if all_day and end <= start:
+        # The end of an all-day event is exclusive; missing means one day
+        end = dt_util.start_of_local_day(start.date() + timedelta(days=1))
+    if end <= now:
         return None
     event = {
         "summary": (raw.get("summary") or "").strip(),
@@ -211,7 +230,7 @@ async def _collect_weather(
         hourly = await _get_forecast(hass, entity_id, "hourly")
         in_window = []
         for entry in hourly:
-            when = dt_util.parse_datetime(str(entry.get("datetime")))
+            when = _parse_aware_datetime(entry.get("datetime"))
             if when is not None and now - timedelta(hours=1) <= when <= end:
                 in_window.append(entry)
         if in_window:
@@ -253,7 +272,7 @@ async def _collect_weather(
         start_day = dt_util.as_local(now).date()
         end_day = dt_util.as_local(end).date()
         for entry in daily:
-            when = dt_util.parse_datetime(str(entry.get("datetime")))
+            when = _parse_aware_datetime(entry.get("datetime"))
             if when is None:
                 continue
             day = dt_util.as_local(when).date()
@@ -325,10 +344,14 @@ def _collect_generic(hass: HomeAssistant, entity_id: str) -> dict[str, Any]:
         item["state"] = "unavailable"
         return item
     value: Any = state.state
-    if (number := _round(value)) is not None:
+    unit = state.attributes.get(ATTR_UNIT_OF_MEASUREMENT)
+    # Only measurements are rounded; versions or line numbers stay verbatim
+    if (unit or state.attributes.get("state_class")) and (
+        number := _round(value)
+    ) is not None:
         value = number
     item["state"] = value
-    if unit := state.attributes.get(ATTR_UNIT_OF_MEASUREMENT):
+    if unit:
         item["unit"] = unit
     attributes: dict[str, Any] = {}
     for key, attr in state.attributes.items():
@@ -340,7 +363,12 @@ def _collect_generic(hass: HomeAssistant, entity_id: str) -> dict[str, Any]:
             continue
         if isinstance(attr, str) and (not attr or len(attr) > _MAX_ATTRIBUTE_LENGTH):
             continue
-        attributes[key] = _round(attr) if isinstance(attr, float) else attr
+        if isinstance(attr, float):
+            if (rounded := _round(attr)) is None:
+                continue
+            attributes[key] = rounded
+        else:
+            attributes[key] = attr
     if attributes:
         item["attributes"] = attributes
     return item

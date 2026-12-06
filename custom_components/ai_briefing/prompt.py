@@ -8,7 +8,7 @@ and post-processes the answer.
 
 from __future__ import annotations
 
-from datetime import date, datetime
+from datetime import date, datetime, timedelta
 import hashlib
 import re
 from typing import Any
@@ -130,6 +130,54 @@ def _fmt_day(value: str | None, now: datetime, german: bool) -> str:
     return when.replace(" (ganztägig)", "").replace(" (all day)", "")
 
 
+def _as_local(value: str, now: datetime) -> datetime:
+    parsed = datetime.fromisoformat(value)
+    if parsed.tzinfo is None or now.tzinfo is None:
+        return parsed.replace(tzinfo=now.tzinfo)
+    return parsed.astimezone(now.tzinfo)
+
+
+def _fmt_event(event: dict[str, Any], now: datetime, german: bool) -> str:
+    """Format when an event happens, with the end of multi-day and ongoing ones.
+
+    Events that started before today are shown as today plus their end, so a
+    past start date is not mistaken for an upcoming appointment.
+    """
+    start = event.get("start")
+    end = event.get("end")
+    all_day = bool(event.get("all_day", False))
+    when = _fmt_dt(start, all_day=all_day, now=now, german=german)
+    if not start or not end:
+        return when
+
+    if all_day:
+        try:
+            first = max(date.fromisoformat(start[:10]), now.date())
+            # The end date of an all-day event is exclusive
+            last = date.fromisoformat(end[:10]) - timedelta(days=1)
+        except ValueError:
+            return when
+        day = _fmt_day(first.isoformat(), now, german)
+        if last <= first:
+            return f"{day} (ganztägig)" if german else f"{day} (all day)"
+        until = _fmt_day(last.isoformat(), now, german)
+        if german:
+            return f"{day} (ganztägig, bis {until})"
+        return f"{day} (all day, until {until})"
+
+    try:
+        started = _as_local(start, now)
+        ended = _as_local(end, now)
+    except ValueError:
+        return when
+    if started.date() >= now.date() or ended <= now:
+        return when
+    until = _fmt_dt(end, all_day=False, now=now, german=german)
+    if german:
+        return f"heute (bis {until.removeprefix('heute ')})"
+    return f"today (until {until.removeprefix('today ')})"
+
+
 def _fmt_span(hours: int, german: bool) -> str:
     if hours >= 48 and hours % 24 == 0:
         days = hours // 24
@@ -150,12 +198,7 @@ def _render_calendar(item: dict[str, Any], now: datetime, german: bool) -> list[
     )
     lines = [f"- {item['name']} ({span}): {count}"]
     for event in events:
-        when = _fmt_dt(
-            event.get("start"),
-            all_day=event.get("all_day", False),
-            now=now,
-            german=german,
-        )
+        when = _fmt_event(event, now, german)
         line = f"  - {when}: {event.get('summary') or '?'}"
         if event.get("location"):
             line += f" ({event['location']})"
