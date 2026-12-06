@@ -443,9 +443,18 @@ class BriefingManager:
 
     @callback
     def async_restore(self, subentry_id: str, **values: Any) -> None:
-        """Seed the text restored from the state machine after a restart."""
+        """Seed values restored from the state machine after a restart.
+
+        Each sensor restores its own group of fields, keyed by `text` or
+        `last_run_at`. A group is only seeded while its key field is unset, so
+        a newer run is never overwritten.
+        """
         state = self.states[subentry_id]
-        if state.text is not None:
+        if any(
+            getattr(state, key) is not None
+            for key in ("text", "last_run_at")
+            if key in values
+        ):
             return
         for key, value in values.items():
             setattr(state, key, value)
