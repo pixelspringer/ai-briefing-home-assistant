@@ -388,6 +388,43 @@ async def test_calendar_lookahead(
     )
 
 
+async def test_forecast_times_without_time_zone_are_local(
+    hass: HomeAssistant, backends: FakeBackends, freezer: FrozenDateTimeFactory
+) -> None:
+    freezer.move_to(_local(7))
+    backends.hourly = [
+        {"datetime": "2026-10-26T08:00:00", "temperature": 8, "condition": "rainy"}
+    ]
+    # 23:00 local would be the next day if read as UTC
+    backends.daily = [
+        {
+            "datetime": "2026-10-26T23:00:00",
+            "condition": "cloudy",
+            "temperature": 11,
+            "templow": 5,
+        }
+    ]
+    data = briefing_data(
+        "Flur",
+        persons=[],
+        addressed=[],
+        person_entities={},
+        shared_entities=["weather.home"],
+    )
+    entry = MockConfigEntry(
+        domain=DOMAIN,
+        options={"ai_task_entity": "ai_task.test"},
+        subentries_data=[subentry(data)],
+    )
+    await _setup(hass, entry)
+    await hass.services.async_call(DOMAIN, "generate", {}, blocking=True)
+    assert (
+        "- Wetter: aktuell teilweise bewölkt, 12 °C; "
+        "nächste 12 Std.: Regen, max 8 °C, min 8 °C\n"
+        "  - heute: bewölkt, max 11 °C, min 5 °C"
+    ) in backends.prompts[-1]
+
+
 async def test_long_text_state_preview(
     hass: HomeAssistant, backends: FakeBackends
 ) -> None:

@@ -91,6 +91,21 @@ def _response_items(
     return [value for value in values if isinstance(value, dict)]
 
 
+def _parse_aware_datetime(value: Any) -> datetime | None:
+    """Parse an ISO timestamp, treating values without time zone as local time.
+
+    Args:
+        value: The raw timestamp, converted to a string before parsing.
+
+    Returns:
+        An aware datetime, or None if the value cannot be parsed.
+    """
+    parsed = dt_util.parse_datetime(str(value))
+    if parsed is not None and parsed.tzinfo is None:
+        parsed = parsed.replace(tzinfo=dt_util.get_default_time_zone())
+    return parsed
+
+
 def _parse_event_time(value: Any) -> tuple[datetime, bool]:
     """Parse a calendar event start/end into an aware datetime + all-day flag."""
     if isinstance(value, dict):
@@ -99,11 +114,9 @@ def _parse_event_time(value: Any) -> tuple[datetime, bool]:
     if len(text) == 10:
         day = date.fromisoformat(text)
         return dt_util.start_of_local_day(day), True
-    parsed = dt_util.parse_datetime(text)
+    parsed = _parse_aware_datetime(text)
     if parsed is None:
         raise ValueError(f"Unparseable event time: {value}")
-    if parsed.tzinfo is None:
-        parsed = parsed.replace(tzinfo=dt_util.get_default_time_zone())
     return parsed, False
 
 
@@ -211,7 +224,7 @@ async def _collect_weather(
         hourly = await _get_forecast(hass, entity_id, "hourly")
         in_window = []
         for entry in hourly:
-            when = dt_util.parse_datetime(str(entry.get("datetime")))
+            when = _parse_aware_datetime(entry.get("datetime"))
             if when is not None and now - timedelta(hours=1) <= when <= end:
                 in_window.append(entry)
         if in_window:
@@ -253,7 +266,7 @@ async def _collect_weather(
         start_day = dt_util.as_local(now).date()
         end_day = dt_util.as_local(end).date()
         for entry in daily:
-            when = dt_util.parse_datetime(str(entry.get("datetime")))
+            when = _parse_aware_datetime(entry.get("datetime"))
             if when is None:
                 continue
             day = dt_util.as_local(when).date()
