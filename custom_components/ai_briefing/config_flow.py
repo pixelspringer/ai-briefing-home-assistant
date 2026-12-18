@@ -58,7 +58,6 @@ from .const import (
     PROMPT_MODE_NONE,
     SUBENTRY_BRIEFING,
 )
-from .llm import default_ai_task_entity
 from .prompt import is_german
 
 
@@ -153,8 +152,6 @@ def _validate_entry(
 ) -> tuple[dict[str, Any], dict[str, str]]:
     """Validate and normalise main entry input."""
     errors: dict[str, str] = {}
-    if not (user_input.get(CONF_AI_TASK_ENTITY) or default_ai_task_entity(hass)):
-        errors[CONF_AI_TASK_ENTITY] = "ai_task_required"
     mode, prompt, prompt_err = _resolve_prompt(
         user_input,
         mode_key=CONF_GLOBAL_PROMPT_MODE,

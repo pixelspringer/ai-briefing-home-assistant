@@ -363,7 +363,11 @@ def render_data_block(
 
 
 def data_hash(
-    payload: dict[str, Any], language: str | None, *, rules: str, entity_id: str
+    payload: dict[str, Any],
+    language: str | None,
+    *,
+    rules: str,
+    entity_id: str | None,
 ) -> str:
     """Fingerprint of everything that shapes the answer, without the clock time.
 
@@ -371,7 +375,7 @@ def data_hash(
     entity, so a changed configuration triggers a new briefing.
     """
     block = render_data_block(payload, language, with_clock=False)
-    source = f"{block}\x00{rules}\x00{entity_id}"
+    source = f"{block}\x00{rules}\x00{entity_id or ''}"
     return hashlib.sha256(source.encode()).hexdigest()[:16]
 
 

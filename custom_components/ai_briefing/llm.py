@@ -11,10 +11,6 @@ from homeassistant.exceptions import HomeAssistantError
 
 from .const import AI_TASK_TIMEOUT, DOMAIN
 
-# Stored by the ai_task integration. Read without importing it: its package
-# pulls in conversation and its requirements, which may not be installed.
-AI_TASK_PREFERENCES = "ai_task_preferences"
-
 
 @dataclass(slots=True)
 class LLMResult:
@@ -36,13 +32,6 @@ class BriefingLLMError(HomeAssistantError):
         )
 
 
-def default_ai_task_entity(hass: HomeAssistant) -> str | None:
-    """AI Task entity Home Assistant uses for data generation by default."""
-    preferences = hass.data.get(AI_TASK_PREFERENCES)
-    entity_id = getattr(preferences, "gen_data_entity_id", None)
-    return entity_id if isinstance(entity_id, str) else None
-
-
 def _extract_usage(response: ServiceResponse) -> dict[str, Any] | None:
     """Best effort: some integrations expose token usage in their response."""
     if not response:
@@ -59,21 +48,23 @@ def _extract_usage(response: ServiceResponse) -> dict[str, Any] | None:
 async def async_generate_text(
     hass: HomeAssistant,
     *,
-    entity_id: str,
+    entity_id: str | None,
     instructions: str,
     task_name: str,
 ) -> LLMResult:
     """Ask the AI Task entity for a text answer."""
+    service_data: dict[str, Any] = {
+        "task_name": task_name,
+        "instructions": instructions,
+    }
+    if entity_id:
+        service_data["entity_id"] = entity_id
     try:
         async with asyncio.timeout(AI_TASK_TIMEOUT):
             response = await hass.services.async_call(
                 "ai_task",
                 "generate_data",
-                {
-                    "task_name": task_name,
-                    "entity_id": entity_id,
-                    "instructions": instructions,
-                },
+                service_data,
                 blocking=True,
                 return_response=True,
             )

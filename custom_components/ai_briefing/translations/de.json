@@ -17,7 +17,6 @@
       }
     },
     "error": {
-      "ai_task_required": "Wähle eine AI-Task-Entität oder lege in den KI-Vorschlägen von Home Assistant eine Standard-Entität für Aufgaben zur Datengenerierung fest.",
       "prompt_required": "Gib einen eigenen Prompt ein oder wähle den Standard-Prompt der Integration."
     },
     "abort": {
@@ -42,7 +41,6 @@
       }
     },
     "error": {
-      "ai_task_required": "Wähle eine AI-Task-Entität oder lege in den KI-Vorschlägen von Home Assistant eine Standard-Entität für Aufgaben zur Datengenerierung fest.",
       "prompt_required": "Gib einen eigenen Prompt ein oder wähle den Standard-Prompt der Integration."
     }
   },
@@ -206,9 +204,6 @@
     "ai_task_unavailable": {
       "message": "Die AI-Task-Entität {entity_id} ist nicht verfügbar."
     },
-    "ai_task_not_set": {
-      "message": "Es ist keine AI-Task-Entität gewählt und Home Assistant hat keine Standard-Entität für Aufgaben zur Datengenerierung."
-    },
     "ai_task_failed": {
       "message": "Der AI Task ist fehlgeschlagen: {error}"
     },
@@ -225,11 +220,7 @@
   "issues": {
     "ai_task_unavailable": {
       "title": "AI Briefing: AI-Task-Entität nicht verfügbar",
-      "description": "Die AI-Task-Entität {entity_id} fehlt oder ist nicht verfügbar, daher werden keine Briefings erzeugt. Prüfe die Integration, die sie bereitstellt, oder wähle in den AI-Briefing-Optionen oder in den KI-Vorschlägen von Home Assistant eine andere AI-Task-Entität. Dieser Hinweis verschwindet nach dem nächsten erfolgreichen Lauf."
-    },
-    "ai_task_not_set": {
-      "title": "AI Briefing: keine AI-Task-Entität",
-      "description": "In den AI-Briefing-Optionen ist keine AI-Task-Entität gewählt und Home Assistant hat keine Standard-Entität für Aufgaben zur Datengenerierung, daher werden keine Briefings erzeugt. Wähle eine AI-Task-Entität in den AI-Briefing-Optionen oder lege in den KI-Vorschlägen von Home Assistant eine Standard-Entität fest. Dieser Hinweis verschwindet nach dem nächsten erfolgreichen Lauf."
+      "description": "Die AI-Task-Entität {entity_id} fehlt oder ist nicht verfügbar, daher werden keine Briefings erzeugt. Prüfe die Integration, die sie bereitstellt, oder wähle in den AI-Briefing-Optionen eine andere AI-Task-Entität. Dieser Hinweis verschwindet nach dem nächsten erfolgreichen Lauf."
     }
   },
   "services": {

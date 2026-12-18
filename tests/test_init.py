@@ -35,13 +35,9 @@ from custom_components.ai_briefing.diagnostics import (
     async_get_config_entry_diagnostics,
     async_get_device_diagnostics,
 )
-from custom_components.ai_briefing.llm import (
-    AI_TASK_PREFERENCES,
-    default_ai_task_entity,
-)
 from custom_components.ai_briefing.manager import BriefingManager, schedule_times
 
-from .conftest import FakeBackends, briefing_data, set_default_ai_task, subentry
+from .conftest import FakeBackends, briefing_data, subentry
 
 BEDROOM = "sensor.ai_briefing_schlafzimmer"
 JOACHIM = "sensor.ai_briefing_joachim"
@@ -973,20 +969,6 @@ async def test_unavailable_ai_task_warns_once(
     assert "AI Task entity ai_task.test recovered" in caplog.text
 
 
-async def test_default_ai_task_entity_from_ai_task_preferences(
-    hass: HomeAssistant,
-) -> None:
-    # Skipped where the conversation requirements of ai_task are missing
-    ai_task = pytest.importorskip("homeassistant.components.ai_task")
-    from homeassistant.components.ai_task.const import DATA_PREFERENCES
-
-    assert DATA_PREFERENCES == AI_TASK_PREFERENCES
-    preferences = ai_task.AITaskPreferences(hass)
-    preferences.gen_data_entity_id = "ai_task.test"
-    hass.data[DATA_PREFERENCES] = preferences
-    assert default_ai_task_entity(hass) == "ai_task.test"
-
-
 async def test_default_ai_task_entity(
     hass: HomeAssistant,
     backends: FakeBackends,
@@ -994,48 +976,32 @@ async def test_default_ai_task_entity(
     caplog: pytest.LogCaptureFixture,
 ) -> None:
     freezer.move_to(_local(6, 59))
-    hass.states.async_set("ai_task.other", "unknown")
     entry = MockConfigEntry(
         domain=DOMAIN, options={}, subentries_data=[subentry(briefing_data("Flur"))]
     )
     await _setup(hass, entry)
-    issues = ir.async_get(hass)
 
-    # Neither a selected entity nor a default: one warning and a repair issue
-    await _run_schedule(hass, freezer, _local(7))
-    with pytest.raises(HomeAssistantError, match="No AI Task entity is selected"):
-        await hass.services.async_call(DOMAIN, "generate", {}, blocking=True)
-    assert caplog.text.count("briefings are not generated") == 1
-    assert issues.async_get_issue(DOMAIN, "ai_task_not_set") is not None
-
-    # An unavailable default replaces the issue
-    set_default_ai_task(hass, "ai_task.missing")
-    await _run_schedule(hass, freezer, _local(8))
-    assert issues.async_get_issue(DOMAIN, "ai_task_not_set") is None
-    assert issues.async_get_issue(DOMAIN, "ai_task_unavailable") is not None
-
-    # The issue follows another missing default
-    set_default_ai_task(hass, "ai_task.gone")
-    with pytest.raises(HomeAssistantError):
-        await hass.services.async_call(DOMAIN, "generate", {}, blocking=True)
-    issue = issues.async_get_issue(DOMAIN, "ai_task_unavailable")
-    assert issue.translation_placeholders == {"entity_id": "ai_task.gone"}
-    assert caplog.text.count("briefings are not generated") == 3
-
-    set_default_ai_task(hass, "ai_task.test")
-    await _run_schedule(hass, freezer, _local(9))
+    with caplog.at_level(logging.DEBUG, logger="custom_components.ai_briefing"):
+        await _run_schedule(hass, freezer, _local(7))
     assert hass.states.get("sensor.ai_briefing_flur").state.startswith("Guten Morgen")
-    assert issues.async_get_issue(DOMAIN, "ai_task_unavailable") is None
-    assert backends.entity_ids == ["ai_task.test"]
+    assert "Generating briefing 'Flur' via default" in caplog.text
+    assert len(backends.ai_calls) == 1
+    assert "entity_id" not in backends.ai_calls[0]
 
-    # Another default writes a new briefing although the data is unchanged
-    set_default_ai_task(hass, "ai_task.other")
-    await _run_schedule(hass, freezer, _local(10))
-    assert backends.entity_ids == ["ai_task.test", "ai_task.other"]
+    # Choosing a concrete entity triggers regeneration even when data is unchanged
+    hass.config_entries.async_update_entry(
+        entry, options={"ai_task_entity": "ai_task.test"}
+    )
+    await hass.async_block_till_done()
+    await _run_schedule(hass, freezer, _local(8))
+    assert len(backends.ai_calls) == 2
+    assert backends.ai_calls[1]["entity_id"] == "ai_task.test"
 
+    hass.config_entries.async_update_entry(entry, options={})
+    await hass.async_block_till_done()
     result = await async_get_config_entry_diagnostics(hass, entry)
     assert result["ai_task_entity"] is None
-    assert result["ai_task_entity_used"] == "ai_task.other"
+    assert "ai_task_entity_used" not in result
 
 
 @pytest.mark.usefixtures("entity_registry_enabled_by_default")

@@ -4,7 +4,7 @@
 
 Das Zahnrad der Integration öffnet die Einstellungen, die für alle Briefings gelten:
 
-- **AI-Task-Entität** (optional): leer lassen, um die Standard-Entität für Aufgaben zur Datengenerierung aus den KI-Vorschlägen von Home Assistant zu nutzen. Ist keine Entität gewählt und kein Standard gesetzt, lässt sich der Eintrag nicht speichern.
+- **AI-Task-Entität** (optional): leer lassen, um die Standard-Entität für Aufgaben zur Datengenerierung aus den KI-Vorschlägen von Home Assistant zu nutzen.
 - **Modus globaler Prompt & Globaler Prompt:** Auswahl zwischen dem **Standard-Prompt der Integration** und einem **eigenen Prompt** (Rolle, Anrede, Begrüßung, Inhalt und Kürze). Das Textfeld ist als Vorlage bereits mit dem Standardtext gefüllt. Siehe [Prompt](prompt.md).
 
 ## Briefings

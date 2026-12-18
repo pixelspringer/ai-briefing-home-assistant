@@ -2,7 +2,6 @@
 # name: test_diagnostics
   dict({
     'ai_task_entity': 'ai_task.test',
-    'ai_task_entity_used': 'ai_task.test',
     'briefing': dict({
       'config': dict({
         'addressed': list([

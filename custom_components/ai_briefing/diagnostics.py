@@ -140,7 +140,6 @@ def _main(entry: BriefingConfigEntry) -> dict[str, Any]:
     return {
         "version": manager.version,
         "ai_task_entity": manager.ai_task_entity,
-        "ai_task_entity_used": manager.ai_task_entity_used,
         "global_prompt_mode": mode,
         "global_prompt": REDACTED if custom_prompt else "",
         "language": manager.language,
