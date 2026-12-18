@@ -4,10 +4,10 @@
 
 [![Öffne deine Home-Assistant-Instanz und dieses Repository in HACS.](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=pixelspringer&repository=ai-briefing-home-assistant&category=integration)
 
-Oder von Hand in HACS:
+Oder direkt in HACS:
 
-1. `https://github.com/pixelspringer/ai-briefing-home-assistant` als benutzerdefiniertes Repository vom Typ „Integration“ hinzufügen.
-2. „AI Briefing“ herunterladen.
+1. HACS öffnen und nach **AI Briefing** suchen.
+2. **AI Briefing** herunterladen.
 3. Home Assistant neu starten.
 
 ## Manuell
