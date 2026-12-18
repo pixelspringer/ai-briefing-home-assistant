@@ -193,6 +193,5 @@ RESULT_ERROR: Final = "error"
 
 SIGNAL_UPDATED: Final = f"{DOMAIN}_updated_{{entry_id}}"
 
-# Repair issues while no usable AI Task entity exists
+# Repair issue while the chosen AI Task entity is unavailable
 ISSUE_AI_TASK_UNAVAILABLE: Final = "ai_task_unavailable"
-ISSUE_AI_TASK_NOT_SET: Final = "ai_task_not_set"

@@ -5,7 +5,6 @@ from __future__ import annotations
 import asyncio
 from collections.abc import Generator
 from datetime import date
-from types import SimpleNamespace
 from typing import Any
 from unittest.mock import PropertyMock, patch
 
@@ -36,7 +35,6 @@ from custom_components.ai_briefing.const import (
     DOMAIN,
     SUBENTRY_BRIEFING,
 )
-from custom_components.ai_briefing.llm import AI_TASK_PREFERENCES
 
 
 @pytest.fixture(autouse=True)
@@ -64,11 +62,6 @@ def entity_registry_enabled_by_default() -> Generator[None]:
         return_value=True,
     ):
         yield
-
-
-def set_default_ai_task(hass: HomeAssistant, entity_id: str | None) -> None:
-    """Set the default AI Task entity of the AI suggestions settings."""
-    hass.data[AI_TASK_PREFERENCES] = SimpleNamespace(gen_data_entity_id=entity_id)
 
 
 def briefing_data(name: str, **extra: Any) -> dict[str, Any]:
@@ -140,6 +133,7 @@ class FakeBackends:
         self.prompts: list[str] = []
         self.task_names: list[str] = []
         self.entity_ids: list[str | None] = []
+        self.ai_calls: list[dict[str, Any]] = []
         # Entities whose calendar / weather / todo service call fails
         self.failing: set[str] = set()
         # Extra keys of the AI Task response, e.g. token usage
@@ -242,6 +236,7 @@ async def backends(hass: HomeAssistant) -> FakeBackends:
         }
 
     async def generate_data(call: ServiceCall):
+        fake.ai_calls.append(dict(call.data))
         fake.prompts.append(call.data["instructions"])
         fake.task_names.append(call.data["task_name"])
         fake.entity_ids.append(call.data.get("entity_id"))

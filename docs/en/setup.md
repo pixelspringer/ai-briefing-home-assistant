@@ -4,7 +4,7 @@
 
 The gear icon of the integration opens the settings that apply to all briefings:
 
-- **AI Task entity** (optional): leave empty to use the default entity for data generation tasks from the AI suggestions settings of Home Assistant. If no entity is chosen and no default is set, the entry cannot be saved.
+- **AI Task entity** (optional): leave empty to use the default entity for data generation tasks from the AI suggestions settings of Home Assistant.
 - **Global prompt mode & Global prompt:** choose between the **integration default prompt** and a **custom prompt** (role, addressing, greeting, content and brevity). The text field is prefilled with the default text as a template. See [Prompt](prompt.md).
 
 ## Briefings

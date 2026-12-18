@@ -22,8 +22,7 @@ AI Briefing creates a notice under *Settings → Repairs* while no briefing can 
 
 | Notice | Cause | Fix |
 | --- | --- | --- |
-| **AI Task entity not available** (`ai_task_unavailable`) | The chosen AI Task entity, or the default one, is missing or unavailable, e.g. because its integration failed to load or was removed. | Check the integration that provides the entity, or choose another one in the AI Briefing options or as default for data generation in the AI suggestions settings. |
-| **No AI Task entity** (`ai_task_not_set`) | No entity is chosen in AI Briefing and Home Assistant has no default for data generation. | Choose an AI Task entity in the AI Briefing options or set a default in the AI suggestions settings. |
+| **AI Task entity not available** (`ai_task_unavailable`) | The chosen AI Task entity is missing or unavailable, e.g. because its integration failed to load or was removed. | Check the integration that provides the entity, or choose another one in the AI Briefing options (or leave the field empty to use the default from the AI suggestions settings). |
 
 ## Common problems
 

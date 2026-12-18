@@ -17,7 +17,6 @@
       }
     },
     "error": {
-      "ai_task_required": "Choose an AI Task entity or set a default entity for data generation tasks in the AI suggestions settings of Home Assistant.",
       "prompt_required": "Enter a custom prompt or select the integration's default prompt."
     },
     "abort": {
@@ -42,7 +41,6 @@
       }
     },
     "error": {
-      "ai_task_required": "Choose an AI Task entity or set a default entity for data generation tasks in the AI suggestions settings of Home Assistant.",
       "prompt_required": "Enter a custom prompt or select the integration's default prompt."
     }
   },
@@ -206,9 +204,6 @@
     "ai_task_unavailable": {
       "message": "The AI Task entity {entity_id} is not available."
     },
-    "ai_task_not_set": {
-      "message": "No AI Task entity is selected and Home Assistant has no default entity for data generation tasks."
-    },
     "ai_task_failed": {
       "message": "The AI Task failed: {error}"
     },
@@ -225,11 +220,7 @@
   "issues": {
     "ai_task_unavailable": {
       "title": "AI Briefing: AI Task entity not available",
-      "description": "The AI Task entity {entity_id} is missing or unavailable, so no briefings are generated. Check the integration that provides it, or choose another AI Task entity in the AI Briefing options or in the AI suggestions settings of Home Assistant. This message disappears after the next successful run."
-    },
-    "ai_task_not_set": {
-      "title": "AI Briefing: no AI Task entity",
-      "description": "No AI Task entity is selected in the AI Briefing options and Home Assistant has no default entity for data generation tasks, so no briefings are generated. Choose an AI Task entity in the AI Briefing options or set a default in the AI suggestions settings of Home Assistant. This message disappears after the next successful run."
+      "description": "The AI Task entity {entity_id} is missing or unavailable, so no briefings are generated. Check the integration that provides it, or choose another AI Task entity in the AI Briefing options. This message disappears after the next successful run."
     }
   },
   "services": {

@@ -42,7 +42,6 @@ from .const import (
     DEFAULT_START_TIME,
     DEFAULT_WINDOW_HOURS,
     DOMAIN,
-    ISSUE_AI_TASK_NOT_SET,
     ISSUE_AI_TASK_UNAVAILABLE,
     MAX_MAX_CHARS,
     PROMPT_MODE_CUSTOM,
@@ -54,7 +53,7 @@ from .const import (
     SIGNAL_UPDATED,
     SUBENTRY_BRIEFING,
 )
-from .llm import BriefingLLMError, async_generate_text, default_ai_task_entity
+from .llm import BriefingLLMError, async_generate_text
 from .prompt import (
     build_instructions,
     build_shorten_instruction,
@@ -67,8 +66,6 @@ from .prompt import (
 )
 
 _LOGGER = logging.getLogger(__name__)
-
-_AI_TASK_ISSUES = (ISSUE_AI_TASK_UNAVAILABLE, ISSUE_AI_TASK_NOT_SET)
 
 
 @dataclass(slots=True)
@@ -180,11 +177,6 @@ class BriefingManager:
     def ai_task_entity(self) -> str | None:
         """AI Task entity chosen in the options; None means the HA default."""
         return self.entry.options.get(CONF_AI_TASK_ENTITY) or None
-
-    @property
-    def ai_task_entity_used(self) -> str | None:
-        """AI Task entity that writes the briefings."""
-        return self.ai_task_entity or default_ai_task_entity(self.hass)
 
     @property
     def global_prompt(self) -> str:
@@ -316,7 +308,7 @@ class BriefingManager:
         except BriefingLLMError as err:
             # A missing AI Task entity is reported once by _check_ai_task
             if (
-                err.translation_key not in _AI_TASK_ISSUES
+                err.translation_key != ISSUE_AI_TASK_UNAVAILABLE
                 and str(err) != state.last_error
             ):
                 _LOGGER.warning("Briefing '%s' failed: %s", state.name, err)
@@ -364,7 +356,7 @@ class BriefingManager:
         _LOGGER.debug(
             "Generating briefing '%s' via %s (prompt=%s chars, max_chars=%s, hash=%s)",
             state.name,
-            entity_id,
+            entity_id or "default",
             len(prompt),
             max_chars,
             fingerprint,
@@ -417,44 +409,36 @@ class BriefingManager:
         state.data_hash = fingerprint
         return RESULT_GENERATED
 
-    def _check_ai_task(self) -> str:
-        """Return the AI Task entity; warn once and raise a repair while missing."""
-        entity_id = self.ai_task_entity_used
-        current = self.hass.states.get(entity_id) if entity_id else None
-        if entity_id and current is not None and current.state != STATE_UNAVAILABLE:
+    def _check_ai_task(self) -> str | None:
+        """Return the chosen AI Task entity (None = HA default); warn once while unavailable."""
+        entity_id = self.ai_task_entity
+        if entity_id is None:
+            return None
+        current = self.hass.states.get(entity_id)
+        if current is not None and current.state != STATE_UNAVAILABLE:
             if self._ai_task_problem is not None:
                 self._ai_task_problem = None
                 _LOGGER.info("AI Task entity %s recovered", entity_id)
                 self._delete_ai_task_issues()
             return entity_id
-        if entity_id:
-            issue_id = ISSUE_AI_TASK_UNAVAILABLE
-            placeholders = {"entity_id": entity_id}
-            reason = f"AI Task entity {entity_id} is not available"
-        else:
-            issue_id = ISSUE_AI_TASK_NOT_SET
-            placeholders = {}
-            reason = "No AI Task entity is selected and there is no default"
+        reason = f"AI Task entity {entity_id} is not available"
         if self._ai_task_problem != reason:
             self._ai_task_problem = reason
             _LOGGER.warning("%s, briefings are not generated", reason)
-            self._delete_ai_task_issues(keep=issue_id)
             ir.async_create_issue(
                 self.hass,
                 DOMAIN,
-                issue_id,
+                ISSUE_AI_TASK_UNAVAILABLE,
                 is_fixable=False,
                 severity=ir.IssueSeverity.WARNING,
-                translation_key=issue_id,
-                translation_placeholders=placeholders,
+                translation_key=ISSUE_AI_TASK_UNAVAILABLE,
+                translation_placeholders={"entity_id": entity_id},
             )
-        raise BriefingLLMError(issue_id, **placeholders)
+        raise BriefingLLMError(ISSUE_AI_TASK_UNAVAILABLE, entity_id=entity_id)
 
     @callback
-    def _delete_ai_task_issues(self, keep: str | None = None) -> None:
-        for issue_id in _AI_TASK_ISSUES:
-            if issue_id != keep:
-                ir.async_delete_issue(self.hass, DOMAIN, issue_id)
+    def _delete_ai_task_issues(self) -> None:
+        ir.async_delete_issue(self.hass, DOMAIN, ISSUE_AI_TASK_UNAVAILABLE)
 
     @callback
     def _record_error(

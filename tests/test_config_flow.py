@@ -21,7 +21,7 @@ from custom_components.ai_briefing.const import (
     SUBENTRY_BRIEFING,
 )
 
-from .conftest import FakeBackends, set_default_ai_task
+from .conftest import FakeBackends
 
 
 def suggested_values(result: Any) -> dict[str, Any]:
@@ -45,13 +45,6 @@ async def test_config_flow(hass: HomeAssistant, backends: FakeBackends) -> None:
         "global_prompt",
     }
     assert result["description_placeholders"] == {"prompt_docs_url": DOCS_PROMPT_URL_EN}
-
-    # Without an entity, Home Assistant needs a default AI Task entity
-    result = await hass.config_entries.flow.async_configure(
-        result["flow_id"], {"global_prompt": "Sei witzig."}
-    )
-    assert result["type"] is FlowResultType.FORM
-    assert result["errors"] == {"ai_task_entity": "ai_task_required"}
 
     # Custom mode requires non-empty text
     result = await hass.config_entries.flow.async_configure(
@@ -84,7 +77,6 @@ async def test_config_flow(hass: HomeAssistant, backends: FakeBackends) -> None:
 async def test_config_flow_with_default_ai_task(
     hass: HomeAssistant, backends: FakeBackends
 ) -> None:
-    set_default_ai_task(hass, "ai_task.test")
     result = await hass.config_entries.flow.async_init(
         DOMAIN, context={"source": config_entries.SOURCE_USER}
     )
@@ -92,7 +84,7 @@ async def test_config_flow_with_default_ai_task(
     await hass.async_block_till_done()
     assert result["type"] is FlowResultType.CREATE_ENTRY
     assert result["result"].options == {}
-    assert result["result"].runtime_data.ai_task_entity_used == "ai_task.test"
+    assert result["result"].runtime_data.ai_task_entity is None
 
 
 async def test_single_instance(
@@ -116,10 +108,6 @@ async def test_options_flow(
     result = await hass.config_entries.options.async_init(mock_entry.entry_id)
     assert result["step_id"] == "init"
     result = await hass.config_entries.options.async_configure(
-        result["flow_id"], {"global_prompt": "Sei witzig."}
-    )
-    assert result["errors"] == {"ai_task_entity": "ai_task_required"}
-    result = await hass.config_entries.options.async_configure(
         result["flow_id"],
         {"ai_task_entity": "ai_task.other", "global_prompt": "Sei witzig."},
     )
@@ -131,19 +119,19 @@ async def test_options_flow(
     }
     assert mock_entry.runtime_data.global_prompt == "Sei witzig."
 
-    # Switching the dropdown back to default resets the custom prompt
+    # Leaving ai_task_entity empty switches to HA's default; switching prompt mode resets it
     result = await hass.config_entries.options.async_init(mock_entry.entry_id)
     result = await hass.config_entries.options.async_configure(
         result["flow_id"],
         {
-            "ai_task_entity": "ai_task.other",
             "global_prompt_mode": PROMPT_MODE_DEFAULT,
             "global_prompt": "Sei witzig.",
         },
     )
     assert result["type"] is FlowResultType.CREATE_ENTRY
     await hass.async_block_till_done()
-    assert mock_entry.options == {"ai_task_entity": "ai_task.other"}
+    assert mock_entry.options == {}
+    assert mock_entry.runtime_data.ai_task_entity is None
     assert mock_entry.runtime_data.global_prompt == DEFAULT_GLOBAL_PROMPT_EN
 
 

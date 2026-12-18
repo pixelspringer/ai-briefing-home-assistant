@@ -22,8 +22,7 @@ AI Briefing legt unter *Einstellungen → Reparaturen* einen Hinweis an, solange
 
 | Hinweis | Ursache | Lösung |
 | --- | --- | --- |
-| **AI-Task-Entität nicht verfügbar** (`ai_task_unavailable`) | Die gewählte AI-Task-Entität oder die Standard-Entität fehlt oder ist nicht verfügbar, z. B. weil ihre Integration nicht geladen wurde oder entfernt ist. | Die Integration prüfen, die die Entität bereitstellt, oder eine andere in den AI-Briefing-Optionen oder als Standard für Datengenerierung in den KI-Vorschlägen wählen. |
-| **Keine AI-Task-Entität** (`ai_task_not_set`) | In AI Briefing ist keine Entität gewählt und Home Assistant hat keinen Standard für Datengenerierung. | Eine AI-Task-Entität in den AI-Briefing-Optionen wählen oder einen Standard in den KI-Vorschlägen festlegen. |
+| **AI-Task-Entität nicht verfügbar** (`ai_task_unavailable`) | Die gewählte AI-Task-Entität fehlt oder ist nicht verfügbar, z. B. weil ihre Integration nicht geladen wurde oder entfernt ist. | Die Integration prüfen, die die Entität bereitstellt, oder in den AI-Briefing-Optionen eine andere Entität wählen (oder das Feld leer lassen, um den Standard aus den KI-Vorschlägen zu nutzen). |
 
 ## Häufige Probleme
 
