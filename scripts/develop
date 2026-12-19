@@ -3,8 +3,9 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
+domain=$(basename "$(dirname custom_components/*/manifest.json)")
 mkdir -p config/custom_components
-ln -sfn "${PWD}/custom_components/ai_briefing" config/custom_components/ai_briefing
+ln -sfn "${PWD}/custom_components/${domain}" "config/custom_components/${domain}"
 
 if [[ ! -f config/.storage/onboarding ]]; then
   echo "First start: open http://localhost:8123 and complete the onboarding."

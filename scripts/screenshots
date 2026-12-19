@@ -1,0 +1,36 @@
+#!/usr/bin/env bash
+# Check the examples and take the documentation screenshots locally, like the
+# Docs workflow: starts the current Home Assistant release in Docker for each
+# language, on port 8124 (HA_PORT) so it does not
+# clash with an instance on 8123. Works on Linux and in WSL with Docker.
+#   scripts/screenshots          # en and de
+#   scripts/screenshots de       # only German
+# Requires requirements_screenshots.txt and "python -m playwright install chromium".
+set -euo pipefail
+cd "$(dirname "$0")/.."
+
+domain=$(basename "$(dirname custom_components/*/manifest.json)")
+image="${HA_IMAGE:-ghcr.io/home-assistant/home-assistant:stable}"
+container="${domain//_/-}-screenshots"
+port="${HA_PORT:-8124}"
+languages=("$@")
+[[ ${#languages[@]} -eq 0 ]] && languages=(en de)
+
+cleanup() {
+  docker rm -f "$container" >/dev/null 2>&1 || true
+  if [[ -n "${config:-}" && -d "$config" ]]; then
+    # Home Assistant writes as root into the config directory
+    docker run --rm -v "$(dirname "$config"):/work" busybox rm -rf "/work/$(basename "$config")"
+  fi
+}
+trap cleanup EXIT
+
+docker pull --quiet "$image" >/dev/null
+for language in "${languages[@]}"; do
+  config=$(mktemp -d)
+  python screenshots/shoot.py prepare --language "$language" --config "$config"
+  docker run -d --name "$container" -p "$port:8123" -v "$config:/config" "$image" >/dev/null
+  python screenshots/shoot.py run --language "$language" --url "http://localhost:$port" --out "docs/$language/assets/screenshots"
+  docker exec "$container" python -m homeassistant --version | sed 's/^/Home Assistant /'
+  cleanup
+done

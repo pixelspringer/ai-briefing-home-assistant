@@ -16,13 +16,14 @@ jobs:
         env:
           TAG: ${{ github.event.release.tag_name }}
         run: |
-          manifest=$(jq -r .version custom_components/ai_briefing/manifest.json)
+          manifest_file=$(echo custom_components/*/manifest.json)
+          manifest=$(jq -r .version "$manifest_file")
           if [[ ! "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
             echo "::error::Tag $TAG is not of the form vMAJOR.MINOR.PATCH"
             exit 1
           fi
           if [[ "${TAG#v}" != "$manifest" ]]; then
-            echo "::error file=custom_components/ai_briefing/manifest.json::Version $manifest does not match tag $TAG"
+            echo "::error file=${manifest_file}::Version $manifest does not match tag $TAG"
             exit 1
           fi
-          echo "Release $TAG matches manifest.json" >> "$GITHUB_STEP_SUMMARY"
+          echo "Release $TAG matches $manifest_file" >> "$GITHUB_STEP_SUMMARY"
