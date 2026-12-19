@@ -16,7 +16,7 @@ Home Assistant and its test environment only run on Linux and macOS. On Windows,
 
 Open the repository in VS Code with the Dev Containers extension ("Reopen in Container") or start a GitHub Codespace. The container uses Python 3.14 and runs `scripts/setup` automatically.
 
-### Local setup
+### Local setup (Linux, macOS or WSL)
 
 Requires Python 3.14.
 
@@ -28,6 +28,20 @@ scripts/setup
 
 `scripts/setup` installs `requirements_dev.txt` (test dependencies, Ruff, mypy, pre-commit) and the pre-commit git hooks.
 
+### Windows with WSL
+
+The repository can stay on the Windows drive; only the virtual environment lives in WSL, which keeps it fast:
+
+```bash
+# in the WSL terminal, e.g. Ubuntu
+cd /mnt/c/<path>/briefing-home-assistant
+python3.14 -m venv ~/.venvs/briefing && source ~/.venvs/briefing/bin/activate
+scripts/setup
+scripts/lint && scripts/test
+```
+
+For the screenshots, install [Docker](https://docs.docker.com/engine/install/) in WSL (or Docker Desktop with WSL integration) and the browser libraries once with `sudo ~/.venvs/briefing-shots/bin/python -m playwright install-deps chromium`, see [below](#screenshots-and-documentation-build).
+
 ### Scripts
 
 | Command | Purpose |
@@ -38,6 +52,7 @@ scripts/setup
 | `scripts/test` | Run pytest with coverage; extra arguments are passed to pytest |
 | `scripts/develop` | Start Home Assistant on <http://localhost:8123> with the integration and demo entities from `config/` |
 | `scripts/install-ha minimum\|latest` | Install the minimum or the latest supported Home Assistant into the active environment (requires [uv](https://docs.astral.sh/uv/)) |
+| `scripts/screenshots [en] [de]` | Check the examples and take the documentation screenshots with Home Assistant in Docker |
 
 `scripts/develop` links `custom_components/ai_briefing` into `config/` and enables debug logging for the integration. To generate briefings, set up a real AI Task provider (e.g. OpenAI, Google Gemini, Anthropic or Ollama) in the UI.
 
@@ -63,7 +78,7 @@ User-facing texts live in `custom_components/ai_briefing/`:
   cp custom_components/ai_briefing/strings.json custom_components/ai_briefing/translations/en.json
   ```
 
-- `translations/de.json` must contain the same keys. If you change a text and do not speak German, mention it in the pull request and it will be translated.
+- Every file in `translations/` must contain the same keys; `tests/test_translations.py` checks this. If you change an English text and do not speak German, mention it in the pull request and it will be translated.
 - New languages are welcome from native or fluent speakers: add `translations/<language>.json` with the same keys as `en.json`. Please do not submit purely AI- or machine-translated files—a personal briefing lives from natural greetings, proper addressing and exact Home Assistant terminology, which require real feel for the language.
 
 The default prompts (`const.py`) and the data block (`prompt.py`) are part of the code and currently exist in English and German. For the same reason we do not pre-translate additional languages with AI; if you would like to contribute another language end to end, please open an issue first.
@@ -80,17 +95,16 @@ The workflow [`docs.yaml`](.github/workflows/docs.yaml) runs on every pull reque
 2. The script completes the onboarding, sets up two briefings like a user would and loads every example from [`examples/`](examples). It fails if a card shows an error, an automation does not load or AI Briefing logs an error.
 3. It takes all screenshots in light and dark mode. On `main` the documentation in [`docs/`](docs) is built with Zensical and published on GitHub Pages; the README shows the light example screenshot from there.
 
-To run it locally against a Home Assistant on port 8123:
+To run it locally (Linux or WSL with Docker), in a separate virtual environment because the screenshot requirements conflict with the pins of Home Assistant:
 
 ```bash
+python3.14 -m venv ~/.venvs/briefing-shots && source ~/.venvs/briefing-shots/bin/activate
 pip install -r requirements_screenshots.txt && python -m playwright install chromium
-python screenshots/shoot.py prepare --language en --config /tmp/ha
-hass -c /tmp/ha   # or the Docker image, with /tmp/ha as /config
-python screenshots/shoot.py run --language en --out docs/en/assets/screenshots
+scripts/screenshots          # en and de, or e.g. "scripts/screenshots de"
 pip install -r requirements_docs.txt && zensical serve
 ```
 
-The run can be repeated against the same instance; it logs in again and skips the setup.
+`scripts/screenshots` starts Home Assistant on port 8124 (`HA_PORT`) and writes to `docs/<language>/assets/screenshots`. To run against an instance you started yourself, use `screenshots/shoot.py prepare` and `run` directly; the run can be repeated against the same instance, it logs in again and skips the setup.
 
 The README is also shown inside Home Assistant by HACS, which does not support `<picture>` or relative links. Keep its links absolute and its images plain.
 
