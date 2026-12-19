@@ -1,0 +1,17 @@
+# Changes here will be overwritten by Copier; do not edit manually.
+_commit: v1.0.0
+_src_path: gh:pixelspringer/home-assistant-integration-template
+codeowner: '@marc-teuber'
+description_de: Persönliche, KI-geschriebene Kurz-Briefings aus deinen Home-Assistant-Entitäten
+description_en: Personal, AI-written short briefings from your Home Assistant entities
+docs_base_url: https://pixelspringer.com/ai-briefing-home-assistant
+docs_logo_icon: material/text-box-outline
+domain: ai_briefing
+github_owner: pixelspringer
+ha_min_version: 2026.3.0
+integration_name: AI Briefing
+integration_type: service
+iot_class: calculated
+repo_name: ai-briefing-home-assistant
+single_config_entry: true
+use_snapshots: true
