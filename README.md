@@ -1,4 +1,4 @@
-# AI Briefing for Home Assistant
+# <img src="custom_components/ai_briefing/brand/icon.png" alt="" width="36" align="absmiddle" /> AI Briefing for Home Assistant
 
 [![CI](https://github.com/pixelspringer/ai-briefing-home-assistant/actions/workflows/ci.yaml/badge.svg)](https://github.com/pixelspringer/ai-briefing-home-assistant/actions/workflows/ci.yaml)
 [![Validate](https://github.com/pixelspringer/ai-briefing-home-assistant/actions/workflows/validate.yaml/badge.svg)](https://github.com/pixelspringer/ai-briefing-home-assistant/actions/workflows/validate.yaml)
