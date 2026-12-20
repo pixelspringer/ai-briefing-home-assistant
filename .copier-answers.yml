@@ -1,5 +1,5 @@
 # Changes here will be overwritten by Copier; do not edit manually.
-_commit: v1.0.0
+_commit: v1.1.0
 _src_path: gh:pixelspringer/home-assistant-integration-template
 codeowner: '@marc-teuber'
 description_de: Persönliche, KI-geschriebene Kurz-Briefings aus deinen Home-Assistant-Entitäten
