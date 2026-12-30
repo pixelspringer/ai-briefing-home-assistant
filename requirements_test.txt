@@ -1,7 +1,7 @@
 pytest-cov==7.1.0
 pytest-homeassistant-custom-component==0.13.375
 # Temporary pin: habluetooth 10.0.1 removed recover_adapter patched by phcc 0.13.375
-habluetooth<10.0.0
+habluetooth<11.0.0
 
 # Requirements of the camera and conversation integrations, needed to import
 # ai_task in the tests. Keep them equal to the manifests of the Home Assistant
